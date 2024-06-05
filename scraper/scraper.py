@@ -23,15 +23,23 @@ def get_data():
     
     try:
         tag_class = 'view-content'
-        web = driver.find_element(By.CLASS_NAME, tag_class)
-        web.click()
+        
+        articles = driver.find_elements(By.CLASS_NAME, tag_class)
+        for article in articles:
+            article.click()
 
-        id = driver.find_element(By.CLASS_NAME, 'entity-list-repno').text
-        print(id)
+            id = driver.find_element(By.CLASS_NAME, 'entity-list-repno').text
+            print(id)
+            
+            tag = driver.find_element(By.ID, 'kanban').get_attribute('class')
+            print(tag)
 
-        title = utils.webname_filter.sub('', driver.title)
-        print(title)
+            title = driver.find_element(By.CLASS_NAME, 'title').text
+            # utils.webname_filter.sub('', driver.title)
+            print(title)
 
+            publish_date =  driver.find_element(By.CLASS_NAME, 'entity-list-date').text
+            print(publish_date)
 
         next_page()
     except:
