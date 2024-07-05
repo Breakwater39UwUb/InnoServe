@@ -29,7 +29,9 @@ def check_rumor(text: str):
     result (str): The message send to user.
     '''
 
-    similarity = text_similarity(text, 5)[0][1]
+    result = text_similarity(text, 5)
+    result = sorted(result, key=lambda x: x[1], reverse=True)
+    similarity = result[0][1]
     result = 'Similarity: ' + f'{similarity: .2%}'
 
     if similarity >= 0.6:
