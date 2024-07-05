@@ -12,6 +12,17 @@ Instructments followed by [this tutorial][Line_bot_tutorial]
 
 Using Gensim to perform LSI in Chinese.
 
+Required packages
+
+```python
+Python >= 3.6
+NumPy >= 1.11.3
+SciPy >= 0.18.1
+Six >= 1.5.0
+smart_open >= 1.2.1
+gensim <= 4.3.2
+```
+
 ## Reference
 
 - [Data source](./Data/data_source.md)
