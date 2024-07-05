@@ -14,8 +14,8 @@ class LsiModel:
         self.dictionary_path = dictionary_path
         self.corpus_path = corpus_path
         self.raw_corpus_path = raw_corpus_path
-        self.lsi_model_path = os.path.join(root_dir, 'lsi/lsi.model')
-        self.tfidf_model_path = os.path.join(root_dir, 'lsi/tfidf.model')
+        self.lsi_model_path = os.path.join(root_dir, 'lsi', 'lsi.model')
+        self.tfidf_model_path = os.path.join(root_dir, 'lsi', 'tfidf.model')
         self.lsi_model = None
         self.similarity_lsi = None
         self.dictionary_lsi = None
@@ -38,7 +38,7 @@ class LsiModel:
 
         # initialize an LSI transformation
         # num_topics: 聚类的空间维度，维度越高，聚类越精确，计算效率越低.默认200
-        lsi = models.LsiModel(corpus_tfidf, id2word=dictionary, num_topics=200)
+        lsi = models.LsiModel(corpus_tfidf, id2word=dictionary, num_topics=250)
 
         lsi.save(self.lsi_model_path)
 
@@ -76,7 +76,8 @@ class LsiModel:
         lsi = models.LsiModel(corpus_tfidf)
         corpus_lsi = lsi[corpus_tfidf]  # vectorize input corpus in BoW format
 
-        self.similarity_lsi = similarities.Similarity('Similarity-LSI-Index', corpus_lsi, num_features=400)
+        root_dir = os.path.dirname(__file__)
+        self.similarity_lsi = similarities.Similarity(os.path.join(root_dir,'Similarity-LSI-Index'), corpus_lsi, num_features=400)
 
     def lsi_similarity(self, text, num_best):
 

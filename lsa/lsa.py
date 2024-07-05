@@ -3,9 +3,9 @@ from lsa.algorithm_library.gen_dict import read_file, dump_data
 from lsa.lsi.lsi_model import LsiModel, lsi_similarity_realtime
 
 root_dir = os.path.dirname(__file__)
-dictionary_path = os.path.join(root_dir, 'data/dictionary.txt')
-corpus_path = os.path.join(root_dir, 'data/corpus.txt')
-raw_corpus_path = os.path.join(root_dir, 'data/raw_corpus.txt')
+dictionary_path = os.path.join(root_dir, 'data', 'dictionary.txt')
+corpus_path = os.path.join(root_dir, 'data', 'corpus.txt')
+raw_corpus_path = os.path.join(root_dir, 'data', 'raw_corpus.txt')
 
 lsi_model = None
 
