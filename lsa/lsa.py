@@ -10,7 +10,7 @@ raw_corpus_path = os.path.join(root_dir, 'data', 'raw_corpus.txt')
 lsi_model = None
 
 
-def text_similarity(text, docs, num_best):
+def dyn_text_similarity(text, docs, num_best):
     return lsi_similarity_realtime(text, docs, num_best)
 
 
@@ -42,14 +42,19 @@ def cache_model_corpora():
     lsi_model.lsi_save()
 
 
-def local_test():
-    text = '女人爱美'
+def local_test(text, num_best):
     docs = read_file(raw_corpus_path)
-    predicts = text_similarity(text, docs, 5)
+    result = []
+    predicts = dyn_text_similarity(text, docs, num_best)
     for i, d in enumerate(docs):
-        print(i, d)
-    print('\n', predicts)
+        result.append((predicts, i, d))
+    return result
 
+def show_topics():
+    global lsi_model
+    if not lsi_model:
+        lsi_model = LsiModel(dictionary_path, corpus_path, raw_corpus_path, root_dir)
+    return lsi_model.show_topics()
 
 if __name__ == "__main__":
     print()

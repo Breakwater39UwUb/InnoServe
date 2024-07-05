@@ -99,6 +99,11 @@ class LsiModel:
                 lsi_simi.append((text.replace('\n', ''), p))
 
         return lsi_simi
+    def show_topics(self):
+        topics = []
+        for i in self.lsi_model.show_topics():
+            topics.append(i)
+        return topics
 
 
 def lsi_similarity_realtime(text, docs, num_best=10):
@@ -110,7 +115,8 @@ def lsi_similarity_realtime(text, docs, num_best=10):
     lsi = models.LsiModel(corpus_tfidf, id2word=dictionary, num_topics=200)
     corpus_lsi = lsi[corpus_tfidf]
 
-    similarity_lsi = similarities.Similarity('Similarity-LSI-Index', corpus_lsi, num_features=400,
+    root_dir = os.path.dirname(__file__)
+    similarity_lsi = similarities.Similarity(os.path.join(root_dir,'Similarity-LSI-Index'), corpus_lsi, num_features=400,
                                              num_best=num_best)
 
     cut_words = list(jieba.cut(text))
