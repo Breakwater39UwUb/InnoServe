@@ -21,6 +21,7 @@ SciPy >= 0.18.1
 Six >= 1.5.0
 smart_open >= 1.2.1
 gensim <= 4.3.2
+jieba <= 0.42.1
 ```
 
 ## Reference
