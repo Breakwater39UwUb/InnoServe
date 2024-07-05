@@ -17,7 +17,7 @@ Required packages
 ```python
 Python >= 3.6
 NumPy >= 1.11.3
-SciPy >= 0.18.1
+SciPy >= 0.18.1, <= 1.10.1
 Six >= 1.5.0
 smart_open >= 1.2.1
 gensim <= 4.3.2
