@@ -1,4 +1,5 @@
-'''Module for db connection and use'''
+'''Module for db connection and usage'''
+# TODO: Remove all db objects and state flow in functions after code review
 
 import pymysql
 from pymysql.constants.ER import DUP_ENTRY
@@ -146,6 +147,40 @@ def query_line_id(line_id: str, table_name: str='npa_lineid'):
     if result is None:
         return False
     return True
+
+def save_message(message: str,
+                 uuid: str,
+                 groupid: str = None,
+                 table: str = 'message',
+                 db=None):
+    '''Upload Line Message with IDs to database.
+    
+    Parameters:
+    message: text sent from user
+    uuid: Line UUID from message sender
+    groupid: Line Group ID, default None
+    table: table name in innoserve database, default is `message`
+    db: database object for testing, default None
+
+    Returns:
+    None
+    '''
+
+    db = init_db(host='lab404')
+    if db is None:
+        return 'failed'
+
+    if check_exist_table(table, db) == False:
+        raise ValueError('Must given table name exist in database.')
+
+    command = f"INSERT INTO `{table}`(\
+        `GroupId`,`UUID`,`Content`) VALUES(\
+        %s, %s, %s)"
+
+    cursor = db.cursor()
+    cursor.execute(command, (groupid, uuid, message))
+    db.commit()
+    db.close()
 
 def check_exist_table(table_name: str, db=None):
     '''Check if the table is exist in database
