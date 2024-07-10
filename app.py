@@ -4,6 +4,7 @@ from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
 import mypath
 from my_packs.bot_commands import *
+from my_packs.db import save_message
 
 app = Flask(__name__)
 
@@ -38,6 +39,10 @@ def handle_message(event):
     message_text = event.message.text
     message_text = str.lower(message_text)
     user_id = event.source.user_id
+    try:
+        group_id = event.source.group_id
+    except:
+        group_id = None
     reply_text = 'You can type /help for more information.'
 
     if message_text == '/status':
@@ -71,6 +76,8 @@ def handle_message(event):
         event.reply_token,
         TextSendMessage(text=reply_text)
     )
+
+    save_message(message=message_text, groupid=group_id, uuid=user_id)
 
 if __name__ == "__main__":
     app.debug = True
