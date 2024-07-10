@@ -2,7 +2,7 @@ from gensim import models, similarities
 import jieba
 import pickle
 import logging
-from lsa.algorithm_library.gen_dict import gen_dict_corpus
+from lsa.algorithm_library.gen_dict import gen_dict_corpus, cut_text
 from lsa.tfidf.tfidf_model import tfidf_save
 import os
 logging.basicConfig(format='%(asctime)s : %(levelname)s : %(message)s', level=logging.INFO)
@@ -81,7 +81,8 @@ class LsiModel:
 
     def lsi_similarity(self, text, num_best):
 
-        cut_words = list(jieba.cut(text))  # 分词
+        # TODO: Add stop words to cut text to check
+        cut_words = cut_text(text)  # 分词
         text_corpus = self.dictionary_lsi.doc2bow(cut_words)  # 转换成bow向量
         text_corpus_tfidf = self.tfidf_model[text_corpus]  # 计算tfidf值
         lsi_value = self.lsi_model[text_corpus_tfidf]  # 计算lsi值
