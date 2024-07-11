@@ -72,6 +72,9 @@ def handle_message(event):
         waiting_for_id_check.remove(user_id)
         reply_text = check_line_id(message_text)
 
+    if message_text == '/show group id':
+        reply_text = f'Current group ID: {group_id}'
+
     line_bot_api.reply_message(
         event.reply_token,
         TextSendMessage(text=reply_text)
@@ -81,4 +84,4 @@ def handle_message(event):
 
 if __name__ == "__main__":
     app.debug = True
-    app.run()
+     

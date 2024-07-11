@@ -1,14 +1,16 @@
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id
 
-commands_info = {'/help': 'Shows all accpetable commands.',
+commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
                  '/check rumor': 'Type or paste a suspect text to check whether it is a rumor or not.',
                  '/check scam site': 'Type or paste any site to check whether it is a scam website or not.',
-                 '/check line id': 'Type or paste a Line ID to check whether it is a scam Line account or not.'}
+                 '/check line id': 'Type or paste a Line ID to check whether it is a scam Line account or not.',
+                 '/show group id': 'Show group ID of current group.'}
 commands = {'help': '/help',
             'check_rumor': '/check rumor',
             'check_url': '/check scam site',
-            'check_line_id': '/check line id'}
+            'check_line_id': '/check line id',
+            'show_group_id': '/show group id'}
 
 def help():
     '''Print usages of commands.'''
