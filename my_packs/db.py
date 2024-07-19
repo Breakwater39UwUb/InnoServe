@@ -269,6 +269,7 @@ def find_group_member(uuid: str,
     try:
         cursor.execute(command, query_args)
         members = cursor.fetchall()
+        members = [member[0] for member in members]
         db.close()
         return members
     except:
