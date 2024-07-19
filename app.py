@@ -4,7 +4,7 @@ from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
 import mypath
 from my_packs.bot_commands import *
-from my_packs.db import save_message
+from my_packs.db import save_message, find_group_member
 
 app = Flask(__name__)
 
@@ -15,6 +15,9 @@ handler = WebhookHandler(mypath.CHANNEL_SECRET)
 waiting_for_rumor_check = set()
 waiting_for_url_check = set()
 waiting_for_id_check = set()
+
+members_to_alert = set()
+'''Set of members to alert for suspicious messages in the group'''
 
 @app.route("/callback", methods=['POST'])
 def callback():
@@ -37,16 +40,37 @@ def callback():
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
     message_text = event.message.text
-    message_text = str.lower(message_text)
+    # message_text = str.lower(message_text)
     user_id = event.source.user_id
     try:
         group_id = event.source.group_id
+        group_info = line_bot_api.get_group_summary(group_id=group_id)
     except:
         group_id = None
     reply_text = 'You can type /help for more information.'
+    push_text = None
+
+    dangerous_account = auto_check_line_id(message_text, group_info)
+    if dangerous_account[1] is not None:
+        push_text = dangerous_account[0]
+        members_to_alert = set(find_group_member(user_id, group_id))
+        for member in members_to_alert.copy():
+            member = str(member)
+            line_bot_api.push_message(member, TextSendMessage(text=push_text))
+            members_to_alert.remove(member)
+
+    dangerous_url = auto_check_url(message_text, group_info)
+    if dangerous_url[1] != []:
+        push_text = dangerous_url[0]
+        members_to_alert = set(find_group_member(user_id, group_id))
+        for member in members_to_alert.copy():
+            member = str(member)
+            line_bot_api.push_message(member, TextSendMessage(text=push_text))
+            members_to_alert.remove(member)
 
     if message_text == '/status':
         reply_text = 'This is reserved keyword for /status!'
+        line_bot_api.push_message(user_id, TextSendMessage(text=reply_text))
 
     if message_text == '/help':
         reply_text = help()
@@ -74,6 +98,18 @@ def handle_message(event):
 
     if message_text == '/show group id':
         reply_text = f'Current group ID: {group_id}'
+
+    # dev block to satisfy the database structure
+    if message_text == '/dev get member id':
+        member_profile = line_bot_api.get_group_member_profile(group_id=group_id, user_id=user_id)
+        reply_text = f'{member_profile.display_name}\n{member_profile.user_id}'
+
+    # dev block to satisfy the database structure
+    if message_text == '/save group member':
+        member_profile = line_bot_api.get_group_member_profile(group_id=group_id, user_id=user_id)
+        reply_text = save_member(uuid=user_id,
+                                 member_name=member_profile.display_name,
+                                 group_id=group_id)
 
     line_bot_api.reply_message(
         event.reply_token,
