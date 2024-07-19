@@ -6,6 +6,42 @@ invalid_char_pattern = '|'.join(map(re.escape, invalid_chars))
 webname_filter = re.compile(invalid_char_pattern)
 '''re object with pattern: '<>:"/\|?*｜\\n .\''''
 
+url_regex = re.compile(r"^(?P<protocol>[a-z\-]+)?:?(?P<slash>\/\/)?(?P<host>[a-zA-Z0-9\.]+)?(?P<port>:\d+)?$")
+'''re object with pattern to filter url'''
+
+en_str_regex = re.compile(r'[a-zA-Z0-9_.:/-]+')
+'''re object with pattern to filter english string'''
+
+def parse_url(text: str):
+    '''Parse url from string
+    
+    '''
+
+    urls = []
+    text = sep_english(text)
+    words = text.split()
+    
+    for part in words:
+        match = url_regex.match(part)
+        if match and match.group('protocol') and match.group('host'):
+            # print(f"protocol {match.group('protocol')}")  # Outputs: http
+            # print(f"host {match.group('host')}")  # Outputs: example.com
+            # print(f"port {match.group('port')}")  # Outputs: :80
+            urls.append(part)
+    
+    return urls
+
+def sep_english(input_string: str):
+    '''Apped head and end with spaces to english string'''
+    # Use regular expression to find English words and URLs
+    english_words = en_str_regex.findall(input_string)
+
+    # Add space before and after each English word
+    for word in english_words:
+        input_string = input_string.replace(word, f' {word} ')
+
+    return input_string
+
 class Debug_Logger:
     '''Custom logger class'''
 
