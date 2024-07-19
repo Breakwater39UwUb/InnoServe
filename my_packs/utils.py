@@ -35,7 +35,7 @@ def parse_url(text: str):
     
     return urls
 
-def parse_lineid(text: str):
+def parse_lineid(input_string: str):
     '''Parse Line ID from string
     
     '''
