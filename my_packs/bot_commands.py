@@ -117,14 +117,15 @@ def save_member(uuid: str,
     
     return result
 
-def auto_check_url(message: str):
+def auto_check_url(message: str,
+                   group_info):
     '''Auto check scam site url in message.
     
     Parameters:
     message: The message to check.
     
     Returns:
-    scam_sites: List of danger url, empty list may return.
+    result: Tuple of result message and danger url.
     '''
 
     urls = parse_url(message)
@@ -134,5 +135,11 @@ def auto_check_url(message: str):
         if query_url(url) == True:
             scam_sites.append(url)
 
-    print("Danger URLs:", scam_sites)
-    return scam_sites
+    if scam_sites != []:
+        temp = '\n'.join(scam_sites)
+        result_msg = f'From {group_info.group_name}\n'
+        result_msg += f'Following urls are scam sites recorded on NPA.\n{temp}'
+    result = (result_msg, scam_sites)
+
+    return result
+
