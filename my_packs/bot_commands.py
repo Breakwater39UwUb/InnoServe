@@ -116,3 +116,23 @@ def save_member(uuid: str,
         result = 'Error occurred while saving to database.'
     
     return result
+
+def auto_check_url(message: str):
+    '''Auto check scam site url in message.
+    
+    Parameters:
+    message: The message to check.
+    
+    Returns:
+    scam_sites: List of danger url, empty list may return.
+    '''
+
+    urls = parse_url(message)
+
+    scam_sites = []
+    for url in urls:
+        if query_url(url) == True:
+            scam_sites.append(url)
+
+    print("Danger URLs:", scam_sites)
+    return scam_sites
