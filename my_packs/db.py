@@ -255,6 +255,7 @@ def find_group_member(uuid: str,
                         INNER JOIN user_groups as self_2 ON self_2.Group_UUID = %s\
                     WHERE\
                         self_2.User_UUID != %s"
+        query_args = (group_id, uuid)
     else:
         command = f"SELECT\
                         User_UUID\
@@ -262,10 +263,11 @@ def find_group_member(uuid: str,
                         user_groups\
                     WHERE\
                         Group_UUID = %s"
+        query_args = (group_id,)
 
     cursor = db.cursor()
     try:
-        cursor.execute(command, (group_id, uuid))
+        cursor.execute(command, query_args)
         members = cursor.fetchall()
         db.close()
         return members
