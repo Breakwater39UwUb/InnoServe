@@ -1,16 +1,19 @@
 from lsa.lsa import text_similarity
-from my_packs.db import query_url, query_line_id
+from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
+from my_packs.utils import parse_url
 
 commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
                  '/check rumor': 'Type or paste a suspect text to check whether it is a rumor or not.',
                  '/check scam site': 'Type or paste any site to check whether it is a scam website or not.',
                  '/check line id': 'Type or paste a Line ID to check whether it is a scam Line account or not.',
-                 '/show group id': 'Show group ID of current group.'}
+                 '/show group id': 'Show group ID of current group.',
+                 '/save group member': 'Save a group member with given infomation to the database.'}
 commands = {'help': '/help',
             'check_rumor': '/check rumor',
             'check_url': '/check scam site',
             'check_line_id': '/check line id',
-            'show_group_id': '/show group id'}
+            'show_group_id': '/show group id',
+            'save_group_member': '/save group member'}
 
 def help():
     '''Print usages of commands.'''
@@ -86,3 +89,30 @@ def check_line_id(line_id: str):
         return 'The Line ID might not be a scam account.'
     else:
         return 'Error occurred while checking the Line ID.'
+
+def save_member(uuid: str,
+                member_name: str,
+                group_id: str,
+                status: int = None):
+    '''Save a group member with given infomation to the database.
+
+    Parameters:
+    uuid: string of user id
+    member_name: string of user name
+    group_id: string of group id
+    status: int, status determines whether it is deleted, default is `Null` in DB
+
+    Returns:
+    result: string, the message send to user.
+    '''
+
+    if uuid is None or uuid == '':
+        return 'Line ID is blank.'
+
+    save_result = save_group_member(uuid, member_name, group_id, status)
+    if save_result == 'Success':
+        result = 'You are saved to database successfully.'
+    else:
+        result = 'Error occurred while saving to database.'
+    
+    return result
