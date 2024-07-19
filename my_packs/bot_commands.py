@@ -1,6 +1,6 @@
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
-from my_packs.utils import parse_url
+from my_packs.utils import parse_url, parse_lineid
 
 commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
                  '/check rumor': 'Type or paste a suspect text to check whether it is a rumor or not.',
@@ -117,6 +117,7 @@ def save_member(uuid: str,
     
     return result
 
+# TODO: Update auto_check_url documentation
 def auto_check_url(message: str,
                    group_info):
     '''Auto check scam site url in message.
@@ -131,6 +132,7 @@ def auto_check_url(message: str,
     urls = parse_url(message)
 
     scam_sites = []
+    result_msg = ''
     for url in urls:
         if query_url(url) == True:
             scam_sites.append(url)
@@ -143,3 +145,31 @@ def auto_check_url(message: str,
 
     return result
 
+def auto_check_line_id(text: str,
+                       group_info):
+    '''Auto check whether the given message include a scam account or not.
+
+    Parameters:
+    text: The message to check.
+
+    Returns:
+    result: Tuple(result_msg, suspected_account)
+    '''
+
+    sus_account = None
+    result_msg = ''
+    for item in parse_lineid(text):
+        if query_line_id(item):
+            sus_account = item
+            break
+
+    if sus_account is not None:
+        result_msg += f'From {group_info.group_name}\n'
+        result_msg += f'Suspected Line ID recorded on NPA:\n{sus_account}'
+    elif sus_account is None:
+        pass
+    else:
+        result_msg += 'Error occurred while checking the Line ID.'
+
+    result = (result_msg, sus_account)
+    return result
