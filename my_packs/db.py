@@ -8,6 +8,7 @@ import json
 from my_packs import utils
 
 DEFAULT_DB = 'innoserve'
+# TODO: Add default host and tables.
 
 def db_upload_file(filename: str,
                    host_name: str = 'localhost',
@@ -181,6 +182,47 @@ def save_message(message: str,
     cursor.execute(command, (groupid, uuid, message))
     db.commit()
     db.close()
+
+def save_group_member(uuid: str,
+                      member_name: str,
+                      group_id: str,
+                      status: int = None,
+                      table_name: str = 'user_groups'):
+    '''Save a group member with given infomation.
+
+    Parameters:
+    uuid: string of user id
+    member_name: string of user name
+    group_id: string of group id
+    status: int, status determines whether it is deleted, default is `Null` in DB
+    table_name: str, table name in innoserve database, default is `user_groups`
+
+    Returns:
+    string of result
+    '''
+
+    db = init_db(host='lab404')
+    if db is None:
+        return 'Failed to save_group_member()'
+
+    if check_exist_table(table_name, db) == False:
+        raise ValueError('Must given table name exist in database.')
+
+    command = f"INSERT INTO `{table_name}`(\
+        `User_UUID`, `Name`, `Group_UUID`, `IsDeleted`)\
+        VALUES(%s, %s, %s, %s)"
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(command, (uuid, member_name, group_id, status))
+        db.commit()
+    except pymysql.IntegrityError as e:
+        if not e.args[0] == DUP_ENTRY:
+            db.close()
+            raise e
+        pass
+    db.close()
+    return 'Success'
 
 def check_exist_table(table_name: str, db=None):
     '''Check if the table is exist in database
