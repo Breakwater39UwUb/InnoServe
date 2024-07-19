@@ -224,6 +224,54 @@ def save_group_member(uuid: str,
     db.close()
     return 'Success'
 
+def find_group_member(uuid: str,
+                      group_id: str,
+                      exclude_one: bool = False,
+                      table_name: str = 'user_groups'):
+    '''Find a member in a group.
+
+    Parameters:
+    uuid: string of user id to exclude
+    group_id: string of group id
+    exclude_one: bool, whether to exclude the user with given uuid, default is `False`
+    table_name: str, table name in innoserve database, default is `user_groups`
+
+    Returns:
+    members: list, list of member IDs
+    '''
+
+    db = init_db(host='lab404')
+    if db is None:
+        return 'Failed to find_group_member()'
+
+    if check_exist_table(table_name, db) == False:
+        raise ValueError('Must given table name exist in database.')
+
+    if exclude_one:
+        command = f"SELECT\
+                        self_2.User_UUID\
+                    FROM\
+                        user_groups AS self_1\
+                        INNER JOIN user_groups as self_2 ON self_2.Group_UUID = %s\
+                    WHERE\
+                        self_2.User_UUID != %s"
+    else:
+        command = f"SELECT\
+                        User_UUID\
+                    FROM\
+                        user_groups\
+                    WHERE\
+                        Group_UUID = %s"
+
+    cursor = db.cursor()
+    try:
+        cursor.execute(command, (group_id, uuid))
+        members = cursor.fetchall()
+        db.close()
+        return members
+    except:
+        return None
+
 def check_exist_table(table_name: str, db=None):
     '''Check if the table is exist in database
     
