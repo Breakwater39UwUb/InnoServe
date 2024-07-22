@@ -1,5 +1,5 @@
 from lsa.lsa import text_similarity
-from my_packs.db import query_url, query_line_id
+from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed
 
 commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
                  '/check rumor': 'Type or paste a suspect text to check whether it is a rumor or not.',
@@ -86,3 +86,33 @@ def check_line_id(line_id: str):
         return 'The Line ID might not be a scam account.'
     else:
         return 'Error occurred while checking the Line ID.'
+def login_user(userId:str):
+    if query_user_token(userId) is None:
+        insert_user_token(userId)
+
+def link_group(userId:str, groupId:str, name:str):
+    if check_group_customName_existed:
+        return '群組名稱已存在'
+    if check_group_existed(userId, groupId) is None:
+        insert_group(userId, groupId, name)
+        return '已新增群組'
+    else:
+        update_group(userId, groupId, name)
+        return '更新群組名稱'
+
+def get_link_group_list(userId:str):
+    results = query_user_link_group_list(userId)
+    if not results:
+        return "沒有任何綁定中的群組"
+    result_str = '群組:\n'
+    result_str += "\n".join(row[0] for row in results)  # 將結果以\n分隔合併成字串
+    return result_str
+def unlink_group(userId:str,name:str):
+    if check_group_customName_existed(userId, name):
+        delete_group(userId,name)
+        return True
+    else: 
+        return False
+    
+    
+    

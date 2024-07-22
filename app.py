@@ -50,30 +50,48 @@ def handle_message(event):
 
     if message_text == '/help':
         reply_text = help()
+    #判斷事件來源為群組或單使用者
+    if event.message.type=='group':
 
-    if message_text == '/check rumor':
-        waiting_for_rumor_check.add(user_id)
-        reply_text = commands_info[message_text]
-    elif user_id in waiting_for_rumor_check:
-        waiting_for_rumor_check.remove(user_id)
-        reply_text = check_rumor(message_text)
+        if message_text == '/check rumor':
+            waiting_for_rumor_check.add(user_id)
+            reply_text = commands_info[message_text]
+        elif user_id in waiting_for_rumor_check:
+            waiting_for_rumor_check.remove(user_id)
+            reply_text = check_rumor(message_text)
 
-    if message_text == '/check scam site':
-        waiting_for_url_check.add(user_id)
-        reply_text = commands_info[message_text]
-    elif user_id in waiting_for_url_check:
-        waiting_for_url_check.remove(user_id)
-        reply_text = check_scam_site(message_text)
+        if message_text == '/check scam site':
+            waiting_for_url_check.add(user_id)
+            reply_text = commands_info[message_text]
+        elif user_id in waiting_for_url_check:
+            waiting_for_url_check.remove(user_id)
+            reply_text = check_scam_site(message_text)
 
-    if message_text == '/check line id':
-        waiting_for_id_check.add(user_id)
-        reply_text = commands_info[message_text]
-    elif user_id in waiting_for_id_check:
-        waiting_for_id_check.remove(user_id)
-        reply_text = check_line_id(message_text)
+        if message_text == '/check line id':
+            waiting_for_id_check.add(user_id)
+            reply_text = commands_info[message_text]
+        elif user_id in waiting_for_id_check:
+            waiting_for_id_check.remove(user_id)
+            reply_text = check_line_id(message_text)
 
-    if message_text == '/show group id':
-        reply_text = f'Current group ID: {group_id}'
+        if message_text == '/show group id':
+            reply_text = f'Current group ID: {group_id}'
+    else:
+        if message_text == '綁定使用者':
+            login_user(user_id)
+            reply_text = '綁定成功!'
+        elif message_text == '/已綁定的群組':
+            reply_text = get_link_group_list(user_id)
+        elif event.message.text.startswith('/綁定群組'):
+            group_uuid = event.message.text.replace('/綁定群組','').split(',',1)[0].strip().replace('/','')
+            name = event.message.text.replace('/綁定群組','').split(',',1)[1].strip()
+            reply_text = link_group(user_id, group_uuid, name)
+        elif event.message.text.startswith('/解除綁定'):
+            name = event.message.text.replace('/解除綁定','').strip()
+            if unlink_group(user_id, name):
+                reply_text='解除綁定成功!'
+            else: 
+                reply_text='群組不存在!'
 
     line_bot_api.reply_message(
         event.reply_token,

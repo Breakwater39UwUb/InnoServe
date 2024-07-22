@@ -233,3 +233,76 @@ def init_db(db_name: str = 'innoserve', host:str = 'localhost'):
     except pymysql.err.OperationalError as err:
         log.log(f'Error connecting to MySQL database, check your database host and port.\nhost: {forward_ip}\nport: {forward_port}', 30)
         return None
+def query_user_token(userId:str):
+    db = init_db()
+    sql_select = "SELECT * FROM user_token WHERE UUID=%s AND IsDeleted=0"
+    cursor = db.cursor()
+    cursor.execute(sql_select,(userId,))
+    result = cursor.fetchone()
+    db.close()
+    return result
+
+def insert_user_token(userId:str):
+    db = init_db()
+    uuid_value = uuid.uuid4()
+    sql_insert = "INSERT INTO user_token (Token, UUID, IsDeleted) VALUES (%s,%s,0)"
+    cursor.execute(sql_insert,(str(uuid_value),userId))
+    db.commit()
+    db.close()
+
+def check_group_existed(userId:str, groupId:str):
+    db = init_db()
+    sql_select="SELECT * FROM user_groups WHERE User_UUID = %s AND Group_UUID = %s AND IsDeleted=0"
+    cursor = db.cursor()
+    cursor.execute(sql_select,(userId,groupId))
+    result = cursor.fetchone()
+    db.close()
+    return result
+
+def insert_group(userId:str,groupId:str,name:str):
+    db = init_db()
+    sql_insert = "INSERT INTO user_groups (User_UUID, Group_UUID, Name, IsDeleted) VALUES (%s,%s,%s,0)"
+    cursor.execute(sql_insert,(userId,groupId,name))
+    db.commit()
+    db.close()
+
+def update_group(userId:str,groupId:str,name:str):
+    db = init_db()
+    sql_update = "UPDATE user_groups SET Name = %s WHERE User_UUID = %s AND Group_UUID = %s AND IsDeleted = 0"
+    cursor.execute(sql_update, (name, userId, groupId))
+    db.commit()
+    db.close()
+
+def query_user_link_group_list(userId):
+    db = init_db()
+    sql_select = "SELECT a.Name FROM user_groups a WHERE User_UUID=%s AND IsDeleted = 0"
+    cursor = db.cursor()
+    cursor.execute(sql_select,(userId,))
+    results = cursor.fetchall()  # 取得所有結果
+    db.close()
+    return results
+def delete_group(userId:str, name:str):
+    db = init_db()
+    cursor=db.cursor()
+    sql_update="UPDATE user_groups SET IsDeleted = 1 WHERE User_UUID=%s AND Name = %s"
+    cursor.execute(sql_update,(userId,name))
+    db.commit()
+    db.close()
+    
+def check_group_customName_existed(userId:str,name:str):
+    db = init_db()
+    sql_select = "SELECT a.Name FROM user_groups a WHERE User_UUID=%s AND IsDeleted = 0"
+    cursor = db.cursor()
+    cursor.execute(sql_select,(userId,))
+    results = cursor.fetchall()  # 取得所有結果
+    # 取得所有名稱的清單
+    existing_names = [row[0] for row in results]
+    
+    cursor.close()
+    db.close()
+    
+    # 檢查 name 是否在現有名稱清單中
+    if name in existing_names:
+        return True
+    else:
+        return False
