@@ -6,7 +6,7 @@ invalid_char_pattern = '|'.join(map(re.escape, invalid_chars))
 webname_filter = re.compile(invalid_char_pattern)
 '''re object with pattern: '<>:"/\|?*｜\\n .\''''
 
-url_regex = re.compile(r"^(?P<protocol>[a-z\-]+)?:?(?P<slash>\/\/)?(?P<host>[a-zA-Z0-9\.]+)?(?P<port>:\d+)?$")
+url_regex = re.compile(r"^(?P<protocol>[a-z\-]+)?:?(?P<slash>\/\/)?(?P<host>[a-zA-Z0-9\./]+)?(?P<port>:\d+)?$")
 '''re object with pattern to filter url'''
 
 en_str_regex = re.compile(r'[a-zA-Z0-9_.:/-]+')
