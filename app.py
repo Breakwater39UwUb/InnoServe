@@ -100,6 +100,10 @@ def handle_message(event):
 
         if message_text == '/show group id':
             reply_text = f'Current group ID: {group_id}'
+        if message_text.startswith('/')!= True:
+            results = predict_is_user_scaming(user_id, group_id, message_text)
+            if results!=None:
+                print('在群組'+group_id+'共有'+len(results) + '人被詐騙')
     else:
         if message_text == '綁定使用者':
             login_user(user_id)

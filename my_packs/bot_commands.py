@@ -1,8 +1,8 @@
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid
-from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed
-
+from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
+from bert.predict import bert_predict
 commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
                  '/check rumor': 'Type or paste a suspect text to check whether it is a rumor or not.',
                  '/check scam site': 'Type or paste any site to check whether it is a scam website or not.',
@@ -201,6 +201,22 @@ def unlink_group(userId:str,name:str):
         return True
     else: 
         return False
+def predict_is_user_scaming(userId:str, groupId:str, content:str):
+    userId_list = []
+    save_message(userId,groupId,content)
+    messages = query_user_message_for_predict(userId,groupId)
+    contents = [row[0] for row in messages]
+    combined_content = ''.join(contents)
+    if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+        if bert_predict(combined_content) == 1: #判斷是否被詐騙
+            userId_list = query_userId_list_in_group(groupId)
+        update_message_after_predict(userId, groupId)
+    return userId_list
+        
+        
+
+        
+        
     
     
     
