@@ -1,6 +1,6 @@
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
-from my_packs.utils import parse_url, parse_lineid
+from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
 from bert.predict import bert_predict
 commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
@@ -174,6 +174,27 @@ def auto_check_line_id(text: str,
 
     result = (result_msg, sus_account)
     return result
+
+def auto_check_PersonalData(text: str,
+                            group_info):
+    '''Auto check whether personal data is send to the group chat.
+    
+    Parameters:
+    text: The message to check.
+    group_info: Group infomation where message was sent to.
+
+    Returns:
+    result: Result message to notice user.
+        Tuple(result_msg, suspected_account)
+    '''
+
+    result_msg = ''
+    if is_contain_IDcard(text) == True:
+        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'ID card number, '
+
+    return result_msg
+
 def login_user(userId:str):
     if query_user_token(userId) is None:
         insert_user_token(userId)
