@@ -50,6 +50,7 @@ def handle_message(event):
     reply_text = 'You can type /help for more information.'
     push_text = None
 
+    # Detect suspicious Line ID
     dangerous_account = auto_check_line_id(message_text, group_info)
     if dangerous_account[1] is not None:
         push_text = dangerous_account[0]
@@ -59,6 +60,7 @@ def handle_message(event):
             line_bot_api.push_message(member, TextSendMessage(text=push_text))
             members_to_alert.remove(member)
 
+    # Detect scam sites
     dangerous_url = auto_check_url(message_text, group_info)
     if dangerous_url[1] != []:
         push_text = dangerous_url[0]
@@ -67,6 +69,11 @@ def handle_message(event):
             member = str(member)
             line_bot_api.push_message(member, TextSendMessage(text=push_text))
             members_to_alert.remove(member)
+
+    # Detect personal data
+    leaked_data = auto_check_PersonalData(message_text, group_info)
+    if leaked_data != '':
+        line_bot_api.push_message(user_id, TextSendMessage(text=leaked_data))
 
     if message_text == '/status':
         reply_text = 'This is reserved keyword for /status!'

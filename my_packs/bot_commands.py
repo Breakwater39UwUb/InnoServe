@@ -1,6 +1,10 @@
+import os, sys
+# Add the directory containing the 'bert' package to the Python path
+sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'bert')))
+# print('-------------------------------------------------->'+os.getcwd())
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
-from my_packs.utils import parse_url, parse_lineid
+from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
 from bert.predict import bert_predict
 commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
@@ -174,6 +178,30 @@ def auto_check_line_id(text: str,
 
     result = (result_msg, sus_account)
     return result
+
+def auto_check_PersonalData(text: str,
+                            group_info):
+    '''Auto check whether personal data is send to the group chat.
+    
+    Parameters:
+    text: The message to check.
+    group_info: Group infomation where message was sent to.
+
+    Returns:
+    result: Result message to notice user.
+        Tuple(result_msg, suspected_account)
+    '''
+
+    result_msg = ''
+    if is_contain_IDcard(text) == True:
+        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'ID card number: ' + text
+    if bert_predict(text, 'model_pd'):
+        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'personal/private data:' + text
+
+    return result_msg
+
 def login_user(userId:str):
     if query_user_token(userId) is None:
         insert_user_token(userId)
@@ -208,7 +236,7 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str):
     contents = [row[0] for row in messages]
     combined_content = ''.join(contents)
     if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
-        if bert_predict(combined_content) == 1: #判斷是否被詐騙
+        if bert_predict(combined_content, 'model_sc') == 1: #判斷是否被詐騙
             userId_list = query_userId_list_in_group(groupId)
         update_message_after_predict(userId, groupId)
     return userId_list
