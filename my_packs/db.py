@@ -175,11 +175,11 @@ def save_message(message: str,
         raise ValueError('Must given table name exist in database.')
 
     command = f"INSERT INTO `{table}`(\
-        `GroupId`,`UUID`,`Content`) VALUES(\
-        %s, %s, %s)"
+        `GroupId`,`UUID`,`Content`,`IsChecked`) VALUES(\
+        %s, %s, %s, %s)"
 
     cursor = db.cursor()
-    cursor.execute(command, (groupid, uuid, message))
+    cursor.execute(command, (groupid, uuid, message, 0))
     db.commit()
     db.close()
 
