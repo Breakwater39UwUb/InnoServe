@@ -29,7 +29,6 @@ def help():
 
     return result
 
-# TODO: improve all functions documentation
 def check_rumor(text: str, args: tuple):
     '''Check whether the given string is a rumor or not.
 
@@ -140,20 +139,37 @@ def save_member(uuid: str,
 
 # TODO: Update auto_check_url documentation
 def auto_check_url(message: str,
-                   group_info):
+                   group_info,
+                   args: tuple):
     '''Auto check scam site url in message.
+
+    Parameters
+    ----------
+    message: str
+        The message to check url if it contains url.
+    group_info: linebot.models.responses.Group
+        Group information of the message sent to.
+    args: tuple
+        Send args[0] as 'test' to test case.
     
-    Parameters:
-    message: The message to check.
-    
-    Returns:
-    result: Tuple of result message and danger url.
+    Returns
+    -------
+    result: tuple
+        Tuple of result message and danger url.
+        - str : The result message intended for the user.
+        - list: List of detected urls.
     '''
 
     urls = parse_url(message)
 
     scam_sites = []
     result_msg = ''
+
+    if args[0] == 'test':
+        result_msg += '---Test---\nScam site detected.'
+        scam_sites.append('https://example.scam.com')
+        return (result_msg, scam_sites)
+
     for url in urls:
         if query_url(url) == True:
             scam_sites.append(url)
@@ -167,18 +183,35 @@ def auto_check_url(message: str,
     return result
 
 def auto_check_line_id(text: str,
-                       group_info):
+                       group_info,
+                       args: tuple):
     '''Auto check whether the given message include a scam account or not.
 
-    Parameters:
-    text: The message to check.
+    Parameters
+    ----------
+    text: str
+        The message to check scam Line ID if it contains Line ID.
+    group_info: linebot.models.responses.Group
+        Group information of the message sent to.
+    args: tuple
+        Send args[0] as 'test' to test case.
 
-    Returns:
-    result: Tuple(result_msg, suspected_account)
+    Returns
+    -------
+    result: tuple
+        Tuple of result message and danger url.
+        - str : The result message intended for the user.
+        - str: Suspected accounts.
     '''
 
     sus_account = None
     result_msg = ''
+
+    if args[0] == 'test':
+        sus_account = 'susID'
+        result_msg += f'---Test---\nSuspected Line ID:\n{sus_account}'
+        return (result_msg, sus_account)
+
     for item in parse_lineid(text):
         if query_line_id(item):
             sus_account = item
