@@ -1,6 +1,6 @@
 import torch
 import pickle
-from core import to_bert_ids, use_model
+from bert.core import to_bert_ids, use_model
 def bert_predict(content):
     torch.cuda.empty_cache()
     pkl_file = open('trained_model/data_features.pkl','rb')
