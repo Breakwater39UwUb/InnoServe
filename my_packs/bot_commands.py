@@ -25,27 +25,43 @@ def help():
 
     return result
 
-def check_rumor(text: str):
+# TODO: improve all functions documentation
+def check_rumor(text: str, args: tuple):
     '''Check whether the given string is a rumor or not.
 
-    Parameters:
-    text (str): The suspect text to check.
+    Parameters
+    ----------
+    text: str
+        The text to analyze for potential rumors.
+    args: tuple
+        Send args[0] as 'test' to test case.
 
-    Returns:
-    result (str): The message send to user.
+    Returns
+    -------
+    result: tuple
+        A tuple containing:
+        - bool : Whether the text is identified as a rumor (`True`) or not (`False`).
+        - str : A message intended for the user based on the analysis.
     '''
 
     result = text_similarity(text, 5)
     result = sorted(result, key=lambda x: x[1], reverse=True)
     similarity = result[0][1]
-    result = 'Similarity: ' + f'{similarity: .2%}'
 
-    if similarity >= 0.6:
-        result += '\nThis might be a rumor.'
+    if args[0] == 'test':
+        msg = 'Similarity: 100% for test case.'
+        msg += '\nThis might be a rumor.'
+        rumorflag = True
     else:
-        result += '\nThis might not be a rumor.'
+        msg = 'Similarity: ' + f'{similarity: .2%}'
+        if similarity >= 0.6:
+            msg += '\nThis might be a rumor.'
+            rumorflag = True
+        else:
+            msg += '\nThis might not be a rumor.'
+            rumorflag = False
 
-    return result
+    return (rumorflag, msg)
 
 def check_scam_site(url: str):
     '''Check whether the given URL is a scam site or not.

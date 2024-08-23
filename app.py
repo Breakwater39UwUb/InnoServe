@@ -50,6 +50,11 @@ def handle_message(event):
     reply_text = 'You can type /help for more information.'
     push_text = None
 
+    # Detect rumors
+    rumor_result = check_rumor(message_text, ('test',)) # The tuple is used for test case
+    if rumor_result[0] == True:
+        line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
+
     # Detect suspicious Line ID
     dangerous_account = auto_check_line_id(message_text, group_info)
     if dangerous_account[1] is not None:
