@@ -102,8 +102,10 @@ class Debug_Logger:
         '''
         self.logger = logging.getLogger(logger_name)
         self.logger.setLevel(log_level)
-        self._setup_console_handler()
-        self._setup_file_handler(filename)
+        # Check if the logger already has handlers
+        if not self.logger.hasHandlers():
+            self._setup_console_handler()
+            self._setup_file_handler(filename)
 
     def _setup_console_handler(self):
         console_handler = logging.StreamHandler()
@@ -119,7 +121,7 @@ class Debug_Logger:
         file_handler.setFormatter(formatter)
         self.logger.addHandler(file_handler)
 
-    def log(self, message, level=logging.INFO):
+    def log(self, message, level=logging.INFO, indent_level=0):
         '''
         level:
             CRITICAL: 50
@@ -128,4 +130,6 @@ class Debug_Logger:
             INFO: 20
             DEBUG: 10
         '''
-        self.logger.log(level, message)
+        indent = '    ' * indent_level
+        formatted_message = f'{indent}{message}'
+        self.logger.log(level, formatted_message)
