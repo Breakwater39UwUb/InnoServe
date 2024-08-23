@@ -7,18 +7,23 @@ from my_packs.db import query_url, query_line_id, save_group_member, find_group_
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
 from bert.predict import bert_predict
-commands_info = {'/help': 'Shows all accpetable commands. Commands are case insensitive.',
-                 '/check rumor': 'Type or paste a suspect text to check whether it is a rumor or not.',
-                 '/check scam site': 'Type or paste any site to check whether it is a scam website or not.',
-                 '/check line id': 'Type or paste a Line ID to check whether it is a scam Line account or not.',
-                 '/show group id': 'Show group ID of current group.',
-                 '/save group member': 'Save a group member with given infomation to the database.'}
-commands = {'help': '/help',
-            'check_rumor': '/check rumor',
-            'check_url': '/check scam site',
-            'check_line_id': '/check line id',
-            'show_group_id': '/show group id',
-            'save_group_member': '/save group member'}
+commands_info = {
+    '/help': '顯示所有可接受的命令。命令不區分大小寫。',
+    '/check rumor': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
+    '/check scam site': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
+    '/check line id': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
+    '/show group id': '顯示當前群組的群組ID。',
+    '/save group member': '將給定訊息的群組成員保存到資料庫中。'
+}
+
+commands = {
+    'help': '/help',
+    'check_rumor': '/check rumor',
+    'check_url': '/check scam site',
+    'check_line_id': '/check line id',
+    'show_group_id': '/show group id',
+    'save_group_member': '/save group member'
+}
 
 def help():
     '''Print usages of commands.'''
@@ -48,8 +53,8 @@ def check_rumor(text: str, args: tuple = ('',)):
     '''
 
     if args[0] == 'test':
-        msg = '---Test---\nSimilarity: 100% for test case.'
-        msg += '\nThis might be a rumor.'
+        msg = '---測試---\n相似度: 100% 用於測試案例。'
+        msg += '\n這可能是謠言。'
         rumorflag = True
         return (rumorflag, msg)
 
@@ -57,12 +62,12 @@ def check_rumor(text: str, args: tuple = ('',)):
     result = sorted(result, key=lambda x: x[1], reverse=True)
     similarity = result[0][1]
 
-    msg = 'Similarity: ' + f'{similarity: .2%}'
+    msg = '相似度: ' + f'{similarity: .2%}'
     if similarity >= 0.6:
-        msg += '\nThis might be a rumor.'
+        msg += '\n這可能是謠言。'
         rumorflag = True
     else:
-        msg += '\nThis might not be a rumor.'
+        msg += '\n這可能不是謠言。'
         rumorflag = False
 
     return (rumorflag, msg)
@@ -78,16 +83,16 @@ def check_scam_site(url: str):
     '''
 
     if url is None or url == '':
-        return 'URL is blank.'
+        return '網址為空。'
 
     url_status = query_url(url)
 
     if url_status == True:
-        return 'The URL is a scam website.'
+        return '該網址是詐騙網站。'
     elif url_status == False:
-        return 'The URL might not be a scam website.'
+        return '該網址可能不是詐騙網站。'
     else:
-        return 'Error occurred while checking the URL.'
+        return '檢查網址時發生錯誤。'
 
 def check_line_id(line_id: str):
     '''Check whether the given Line ID is a scam account or not.
@@ -100,16 +105,16 @@ def check_line_id(line_id: str):
     '''
 
     if line_id is None or line_id == '':
-        return 'Line ID is blank.'
+        return 'Line ID 為空。'
 
     url_status = query_line_id(line_id)
 
     if url_status == True:
-        return 'The Line ID is a scam account.'
+        return '該 Line ID 是詐騙帳戶。'
     elif url_status == False:
-        return 'The Line ID might not be a scam account.'
+        return '該 Line ID 可能不是詐騙帳戶。'
     else:
-        return 'Error occurred while checking the Line ID.'
+        return '檢查 Line ID 時發生錯誤。'
 
 def save_member(uuid: str,
                 member_name: str,
@@ -128,14 +133,13 @@ def save_member(uuid: str,
     '''
 
     if uuid is None or uuid == '':
-        return 'Line ID is blank.'
+        return 'Line ID 為空。'
 
     save_result = save_group_member(uuid, member_name, group_id, status)
     if save_result == 'Success':
-        result = 'You are saved to database successfully.'
+        result = '您已成功保存到資料庫。'
     else:
-        result = 'Error occurred while saving to database.'
-    
+        result = '保存到資料庫時發生錯誤。'
     return result
 
 # TODO: Update auto_check_url documentation
@@ -167,7 +171,7 @@ def auto_check_url(message: str,
     result_msg = ''
 
     if args[0] == 'test':
-        result_msg += '---Test---\nScam site detected.'
+        result_msg += '---測試---\n偵測到詐騙網站。'
         scam_sites.append('https://example.scam.com')
         return (result_msg, str(scam_sites))
 
@@ -177,8 +181,8 @@ def auto_check_url(message: str,
 
     if scam_sites != []:
         temp = '\n'.join(scam_sites)
-        result_msg = f'From {group_info.group_name}\n'
-        result_msg += f'Following urls are scam sites recorded on NPA.\n{temp}'
+        result_msg = f'來自 {group_info.group_name}\n'
+        result_msg += f'以下網址是內政部警政署記錄的詐騙網站。\n{temp}'
     result = (result_msg, scam_sites)
 
     return result
@@ -210,7 +214,7 @@ def auto_check_line_id(text: str,
 
     if args[0] == 'test':
         sus_account = 'susID'
-        result_msg += f'---Test---\nSuspected Line ID:\n{sus_account}'
+        result_msg += f'---測試---\n可疑的 Line ID:\n{sus_account}'
         return (result_msg, sus_account)
 
     for item in parse_lineid(text):
@@ -219,12 +223,12 @@ def auto_check_line_id(text: str,
             break
 
     if sus_account is not None:
-        result_msg += f'From {group_info.group_name}\n'
-        result_msg += f'Suspected Line ID recorded on NPA:\n{sus_account}'
+        result_msg += f'來自 {group_info.group_name}\n'
+        result_msg += f'內政部警政署記錄的可疑 Line ID:\n{sus_account}'
     elif sus_account is None:
         pass
     else:
-        result_msg += 'Error occurred while checking the Line ID.'
+        result_msg += '檢查 Line ID 時發生錯誤。'
 
     result = (result_msg, sus_account)
     return result
@@ -253,23 +257,23 @@ def auto_check_PersonalData(text: str,
 
     if args[0] == 'test':
         if type(group_info) == str:
-            result_msg = f'---TEST---\nYou send following personal information in "{group_info}".\n'
+            result_msg = f'---測試---\n您在 "{group_info}" 發送了以下個資。\n'
         else:
-            result_msg = f'---TEST---\nYou send following personal information in "{group_info.group_name}".\n'
-        result_msg += 'ID card number: F000000000\n'
-        result_msg += 'personal/private data: ' + text
+            result_msg = f'---測試---\n您在 "{group_info.group_name}" 發送了以下個資。\n'
+        result_msg += '身分證號碼: F000000000\n'
+        result_msg += '個人/隱私資料: ' + text
         return (True, result_msg)
 
     result_msg = ''
     pdFlag = False
     if is_contain_IDcard(text) == True:
         pdFlag = True
-        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
-        result_msg += 'ID card number: ' + text
+        result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
+        result_msg += '身分證號碼: ' + text
     if bert_predict(text, 'model_pd'):
         pdFlag = True
-        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
-        result_msg += 'personal/private data: ' + text
+        result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
+        result_msg += '個人/隱私資料: ' + text
 
     return (pdFlag, result_msg)
 

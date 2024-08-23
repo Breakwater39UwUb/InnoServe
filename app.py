@@ -47,7 +47,7 @@ def handle_message(event):
         group_info = line_bot_api.get_group_summary(group_id=group_id)
     except:
         group_id = None
-    reply_text = 'You can type /help for more information.'
+    reply_text = '您可以輸入 /help 以獲取更多資訊。'
     push_text = None
 
     # Detect rumors
@@ -81,7 +81,7 @@ def handle_message(event):
         line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
 
     if message_text == '/status':
-        reply_text = 'This is reserved keyword for /status!'
+        reply_text = '這是 /status 的保留關鍵字！'
         line_bot_api.push_message(user_id, TextSendMessage(text=reply_text))
 
     if message_text == '/help':
@@ -111,7 +111,7 @@ def handle_message(event):
             reply_text = check_line_id(message_text)
 
         if message_text == '/show group id':
-            reply_text = f'Current group ID: {group_id}'
+            reply_text = f'當前群組 ID: {group_id}'
         if message_text.startswith('/')!= True:
             results = predict_is_user_scaming(user_id, group_id, message_text)
             if results!=None:
