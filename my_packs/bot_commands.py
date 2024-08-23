@@ -29,7 +29,7 @@ def help():
 
     return result
 
-def check_rumor(text: str, args: tuple):
+def check_rumor(text: str, args: tuple = ('',)):
     '''Check whether the given string is a rumor or not.
 
     Parameters
@@ -47,22 +47,23 @@ def check_rumor(text: str, args: tuple):
         - str : A message intended for the user based on the analysis.
     '''
 
+    if args[0] == 'test':
+        msg = '---Test---\nSimilarity: 100% for test case.'
+        msg += '\nThis might be a rumor.'
+        rumorflag = True
+        return (rumorflag, msg)
+
     result = text_similarity(text, 5)
     result = sorted(result, key=lambda x: x[1], reverse=True)
     similarity = result[0][1]
 
-    if args[0] == 'test':
-        msg = 'Similarity: 100% for test case.'
+    msg = 'Similarity: ' + f'{similarity: .2%}'
+    if similarity >= 0.6:
         msg += '\nThis might be a rumor.'
         rumorflag = True
     else:
-        msg = 'Similarity: ' + f'{similarity: .2%}'
-        if similarity >= 0.6:
-            msg += '\nThis might be a rumor.'
-            rumorflag = True
-        else:
-            msg += '\nThis might not be a rumor.'
-            rumorflag = False
+        msg += '\nThis might not be a rumor.'
+        rumorflag = False
 
     return (rumorflag, msg)
 
@@ -140,7 +141,7 @@ def save_member(uuid: str,
 # TODO: Update auto_check_url documentation
 def auto_check_url(message: str,
                    group_info,
-                   args: tuple):
+                   args: tuple = ('',)):
     '''Auto check scam site url in message.
 
     Parameters
@@ -168,7 +169,7 @@ def auto_check_url(message: str,
     if args[0] == 'test':
         result_msg += '---Test---\nScam site detected.'
         scam_sites.append('https://example.scam.com')
-        return (result_msg, scam_sites)
+        return (result_msg, str(scam_sites))
 
     for url in urls:
         if query_url(url) == True:
@@ -184,7 +185,7 @@ def auto_check_url(message: str,
 
 def auto_check_line_id(text: str,
                        group_info,
-                       args: tuple):
+                       args: tuple = ('',)):
     '''Auto check whether the given message include a scam account or not.
 
     Parameters
@@ -230,7 +231,7 @@ def auto_check_line_id(text: str,
 
 def auto_check_PersonalData(text: str,
                             group_info,
-                            args: tuple):
+                            args: tuple = ('',)):
     '''Auto check whether personal data is send to the group chat.
 
     Parameters
