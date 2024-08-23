@@ -306,7 +306,7 @@ def unlink_group(userId:str,name:str):
         return False
 def predict_is_user_scaming(userId:str, groupId:str, content:str):
     userId_list = []
-    save_message(userId,groupId,content)
+    save_message(message=content, uuid= userId, groupid=groupId)
     messages = query_user_message_for_predict(userId,groupId)
     contents = [row[0] for row in messages]
     combined_content = ''.join(contents)
