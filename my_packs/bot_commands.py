@@ -1,3 +1,7 @@
+import os, sys
+# Add the directory containing the 'bert' package to the Python path
+sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'bert')))
+# print('-------------------------------------------------->'+os.getcwd())
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
@@ -192,24 +196,48 @@ def auto_check_line_id(text: str,
     return result
 
 def auto_check_PersonalData(text: str,
-                            group_info):
+                            group_info,
+                            args: tuple):
     '''Auto check whether personal data is send to the group chat.
-    
-    Parameters:
-    text: The message to check.
-    group_info: Group infomation where message was sent to.
 
-    Returns:
-    result: Result message to notice user.
-        Tuple(result_msg, suspected_account)
+    Parameters
+    ----------
+    text: str
+        The message to check.
+    group_info: Any
+        Group infomation where message was sent to.
+    args: tuple
+        Send args[0] as 'test' to test case.
+
+    Returns
+    ----------
+    tuple
+        A tuple containing:
+        - bool : Whether there is a personal data was detected.
+        - str : A message intended for the user based on the detection.
     '''
 
-    result_msg = ''
-    if is_contain_IDcard(text) == True:
-        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
-        result_msg += 'ID card number, '
+    if args[0] == 'test':
+        if type(group_info) == str:
+            result_msg = f'---TEST---\nYou send following personal information in "{group_info}".\n'
+        else:
+            result_msg = f'---TEST---\nYou send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'ID card number: F000000000\n'
+        result_msg += 'personal/private data: ' + text
+        return (True, result_msg)
 
-    return result_msg
+    result_msg = ''
+    pdFlag = False
+    if is_contain_IDcard(text) == True:
+        pdFlag = True
+        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'ID card number: ' + text
+    if bert_predict(text, 'model_pd'):
+        pdFlag = True
+        result_msg += f'You send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'personal/private data: ' + text
+
+    return (pdFlag, result_msg)
 
 def login_user(userId:str):
     if query_user_token(userId) is None:
@@ -245,7 +273,7 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str):
     contents = [row[0] for row in messages]
     combined_content = ''.join(contents)
     if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
-        if bert_predict(combined_content) == 1: #判斷是否被詐騙
+        if bert_predict(combined_content, 'model_sc') == 1: #判斷是否被詐騙
             userId_list = query_userId_list_in_group(groupId)
         update_message_after_predict(userId, groupId)
     return userId_list

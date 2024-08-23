@@ -1,33 +1,80 @@
 import torch
 import pickle
 from bert.core import to_bert_ids, use_model
-def bert_predict(content):
-    torch.cuda.empty_cache()
-    pkl_file = open('trained_model/data_features.pkl','rb')
-    data_features = pickle.load(pkl_file)
-    answer_dic = data_features['answer_dic']
-# BERT
-    model_setting = {
-        "model_name":"bert", 
-        "config_file_path":"trained_model/config.json", 
-        "model_file_path":"trained_model", 
-        "vocab_file_path":"bert-base-chinese-vocab.txt",
-        "num_labels":2  # 分幾類 
-    }    
-    model, tokenizer = use_model(**model_setting)
-    model.eval()
-    bert_ids = to_bert_ids(tokenizer,content)
-    input_ids = torch.LongTensor(bert_ids).unsqueeze(0)
+from typing import Literal
 
-    outputs = model(input_ids)
-    predicts = outputs[:2]
-    predicts = predicts[0]
-    max_val = torch.max(predicts)
-    label = (predicts == max_val).nonzero().numpy()[0][1]
-    ans_label = answer_dic.to_text(label)
+# Load models, tokenizers, and data features globally
+model_setting_sc = {
+    "model_name":"bert", 
+    "config_file_path":"bert/trained_model/config.json", 
+    "model_file_path":"bert/trained_model/model.safetensors", 
+    "vocab_file_path":"bert/bert-base-chinese-vocab.txt",
+    "num_labels":2  # 分幾類 
+}
+'''Model settings for scam conversation predictions'''
+
+model_setting_pd = {
+    "model_name": "bert", 
+    "config_file_path": "bert/trained_model/config_pd.json", 
+    "model_file_path": "bert/trained_model/model_pd.safetensors", 
+    "vocab_file_path": "bert/bert-base-chinese-vocab.txt",
+    "num_labels": 2
+}
+'''Model configuration for personal data predictions'''
+
+with open('bert/trained_model/data_features.pkl', 'rb') as pkl_file1:
+    data_features_sc = pickle.load(pkl_file1)
+answer_dic_sc = data_features_sc['answer_dic']
+
+with open('bert/trained_model/data_features_pd.pkl', 'rb') as pkl_file2:
+    data_features_pd = pickle.load(pkl_file2)
+answer_dic_pd = data_features_pd['answer_dic']
+
+model_sc, tokenizer_sc = use_model(**model_setting_sc)
+'''Model object of scam model'''
+model_pd, tokenizer_pd = use_model(**model_setting_pd)
+'''Model object of personal data model'''
+
+def bert_predict(content: str,
+                 type: Literal['model_sc', 'model_pd']):
+    '''BERT prediction with 2 models.
+    model_sc predicts scam conversation, model_pd predicts personal data.
     
-    print(ans_label)
-    return ans_label
+    Parameters
+    content: String to be predicted.
+    type: Name of model to use for prediction. 'model_sc' or 'model_pd'.
+
+    Returns
+    result: Boolean of predicted result from the models.
+    '''
+
+    torch.cuda.empty_cache()
+    if type =='model_sc':
+        model_sc.eval()
+        bert_ids_sc = to_bert_ids(tokenizer_sc, content)
+        input_ids_sc = torch.LongTensor(bert_ids_sc).unsqueeze(0)
+        outputs = model_sc(input_ids_sc)
+        predicts = outputs[:2]
+        predicts = predicts[0]
+        max_val = torch.max(predicts)
+        label = (predicts == max_val).nonzero().numpy()[0][1]
+        result = bool(int(answer_dic_sc.to_text(label)))
+        # result = answer_dic_sc.to_text(label)
+    elif type == 'model_pd':
+        model_pd.eval()
+        bert_ids_pd = to_bert_ids(tokenizer_pd, content)
+        input_ids_pd = torch.LongTensor(bert_ids_pd).unsqueeze(0)
+        outputs = model_pd(input_ids_pd)
+        predicts = outputs[:2]
+        predicts = predicts[0]
+        max_val = torch.max(predicts)
+        label = (predicts == max_val).nonzero().numpy()[0][1]
+        result = bool(int(answer_dic_pd.to_text(label)))
+        # result = answer_dic_pd.to_text(label)
+
+    # print(results)
+    return result
+
 if __name__ == "__main__":
     # bert_predict('最近是否有筆錢不知道如何運用?交給你的投顧經理人，幫你找尋合適的飆股，不怕瞬間虧損只怕一夜致富!')
     bert_predict('你有什麼好的情境嗎?')
