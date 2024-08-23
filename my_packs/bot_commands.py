@@ -180,27 +180,48 @@ def auto_check_line_id(text: str,
     return result
 
 def auto_check_PersonalData(text: str,
-                            group_info):
+                            group_info,
+                            args: tuple):
     '''Auto check whether personal data is send to the group chat.
-    
-    Parameters:
-    text: The message to check.
-    group_info: Group infomation where message was sent to.
 
-    Returns:
-    result: Result message to notice user.
-        Tuple(result_msg, suspected_account)
+    Parameters
+    ----------
+    text: str
+        The message to check.
+    group_info: Any
+        Group infomation where message was sent to.
+    args: tuple
+        Send args[0] as 'test' to test case.
+
+    Returns
+    ----------
+    tuple
+        A tuple containing:
+        - bool : Whether there is a personal data was detected.
+        - str : A message intended for the user based on the detection.
     '''
 
+    if args[0] == 'test':
+        if type(group_info) == str:
+            result_msg = f'---TEST---\nYou send following personal information in "{group_info}".\n'
+        else:
+            result_msg = f'---TEST---\nYou send following personal information in "{group_info.group_name}".\n'
+        result_msg += 'ID card number: F000000000\n'
+        result_msg += 'personal/private data: ' + text
+        return (True, result_msg)
+
     result_msg = ''
+    pdFlag = False
     if is_contain_IDcard(text) == True:
+        pdFlag = True
         result_msg += f'You send following personal information in "{group_info.group_name}".\n'
         result_msg += 'ID card number: ' + text
     if bert_predict(text, 'model_pd'):
+        pdFlag = True
         result_msg += f'You send following personal information in "{group_info.group_name}".\n'
-        result_msg += 'personal/private data:' + text
+        result_msg += 'personal/private data: ' + text
 
-    return result_msg
+    return (pdFlag, result_msg)
 
 def login_user(userId:str):
     if query_user_token(userId) is None:
