@@ -20,8 +20,7 @@ Going to use the first 5 sites to get news articles.
 Need 4000 per news sites.
 
 1. [臺灣時報](https://www.taiwantimes.com.tw/app-container/app-content/new/new-home)
-   1. media news: 500
-   2. 
+   1. media news:
 2. [公視新聞網](http://news.pts.org.tw/)
 3. [公民行動影音記錄資料庫](http://www.civilmedia.tw/)
 4. [自由時報](https://www.ltn.com.tw/)
