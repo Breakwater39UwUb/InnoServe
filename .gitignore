@@ -1,5 +1,6 @@
 # User ignored
 *test*
+.DS_Store
 requirementsipynb.txt
 Similarity-LSI-Index.0
 

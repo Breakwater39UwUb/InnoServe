@@ -15,6 +15,9 @@ en_str_regex = re.compile(r'[a-zA-Z0-9_.:/-]+')
 lineid_regex = re.compile(r'[a-zA-Z0-9@_.-]+')
 '''re object with pattern to filter english string'''
 
+idcard_regex = re.compile(r'[A-Z][1289][0-9]{8}(?![0-9])')
+'''re object with pattern to filter ID card number'''
+
 # TODO: Add function documentation
 def parse_url(text: str):
     '''Parse url from string
@@ -58,6 +61,31 @@ def sep_english(input_string: str):
 
     return input_string
 
+def is_contain_IDcard(input_string: str):
+    '''Check if a string contains ID card number.'''
+
+    id_number = idcard_regex.search(input_string)
+    if id_number is not None:
+        if validate_IDcard(id_number.group(0)):
+            return True
+    return False
+
+def validate_IDcard(ID: str):
+    '''Validate ID card number'''
+    validate_weight = [1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1]
+    checksum = 0
+    base = ord('A')
+    special_cases = {'I': 34, 'O': 35, 'W': 32, 'X': 30, 'Y': 31, 'Z': 33}
+
+    n0 = special_cases.get(ID[0], ord(ID[0]) - base + 10)
+    ID = ID.replace(ID[0], str(n0))
+
+    for index in range(0, len(ID)):
+        checksum += int(ID[index]) * validate_weight[index]
+    if checksum%10 != 0:
+        return False
+    return True
+
 class Debug_Logger:
     '''Custom logger class'''
 
@@ -74,8 +102,10 @@ class Debug_Logger:
         '''
         self.logger = logging.getLogger(logger_name)
         self.logger.setLevel(log_level)
-        self._setup_console_handler()
-        self._setup_file_handler(filename)
+        # Check if the logger already has handlers
+        if not self.logger.hasHandlers():
+            self._setup_console_handler()
+            self._setup_file_handler(filename)
 
     def _setup_console_handler(self):
         console_handler = logging.StreamHandler()
@@ -91,7 +121,7 @@ class Debug_Logger:
         file_handler.setFormatter(formatter)
         self.logger.addHandler(file_handler)
 
-    def log(self, message, level=logging.INFO):
+    def log(self, message, level=logging.INFO, indent_level=0):
         '''
         level:
             CRITICAL: 50
@@ -100,4 +130,6 @@ class Debug_Logger:
             INFO: 20
             DEBUG: 10
         '''
-        self.logger.log(level, message)
+        indent = '    ' * indent_level
+        formatted_message = f'{indent}{message}'
+        self.logger.log(level, formatted_message)

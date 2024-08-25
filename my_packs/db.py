@@ -175,11 +175,11 @@ def save_message(message: str,
         raise ValueError('Must given table name exist in database.')
 
     command = f"INSERT INTO `{table}`(\
-        `GroupId`,`UUID`,`Content`) VALUES(\
-        %s, %s, %s)"
+        `GroupId`,`UUID`,`Content`,`IsChecked`) VALUES(\
+        %s, %s, %s, %s)"
 
     cursor = db.cursor()
-    cursor.execute(command, (groupid, uuid, message))
+    cursor.execute(command, (groupid, uuid, message, 0))
     db.commit()
     db.close()
 
@@ -400,14 +400,15 @@ def check_group_customName_existed(userId:str,name:str):
     else:
         return False
 def save_user_message_in_group(userId:str, groupId:str, content:str):
-    db = init_db()
+    db = init_db(host='lab404')
     sql_insert = "INSERT INTO message (UUID, GroupId, Content, IsChecked) VALUES (%s,%s,%s,0)"
+    cursor = db.cursor()
     cursor.execute(sql_insert,(userId,groupId,content))
     db.commit()
     db.close()
 def query_user_message_for_predict(userId:str,groupId:str):
-    db=init_db()
-    sql_query = "SELECT a.Content FROM message a WHERE UserId=%s AND GroupId=%s AND IsChecked=1"
+    db=init_db(host='lab404')
+    sql_query = "SELECT a.Content FROM message a WHERE UUID=%s AND GroupId=%s AND IsChecked=0"
     cursor = db.cursor()
     cursor.execute(sql_query,(userId,groupId))
     results = cursor.fetchall()
@@ -415,15 +416,17 @@ def query_user_message_for_predict(userId:str,groupId:str):
     db.close()
     return results
 def update_message_after_predict(userId:str,groupId:str):
-    db=init_db()
-    sql_update='UPDATE message SET IsChecked = 1 WHERE UserId=%s AND GroupId=%s AND IsChecked=0'
+    db=init_db(host='lab404')
+    sql_update='UPDATE message SET IsChecked = 1 WHERE UUID=%s AND GroupId=%s AND IsChecked=0'
+    cursor = db.cursor()
     cursor.execute(sql_update,(userId,groupId))
     db.commit()
     db.close()
 def query_userId_list_in_group(groupId):
-    db=init_db()
+    db=init_db(host='lab404')
     sql_query='SELECT a.User_UUID FROM user_groups a WHERE a.Group_UUID = %s AND a.IsDeleted = 0'
-    cursor.excute(sql_query,(groupId,))
+    cursor = db.cursor()
+    cursor.execute(sql_query,(groupId,))
     results = cursor.fetchall()
     db.commit()
     db.close()
