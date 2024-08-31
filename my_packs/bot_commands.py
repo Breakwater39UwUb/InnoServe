@@ -7,6 +7,7 @@ from my_packs.db import query_url, query_line_id, save_group_member, find_group_
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
 from bert.predict import bert_predict
+from LSI import lsi
 commands_info = {
     '/help': '顯示所有可接受的命令。命令不區分大小寫。',
     '/check rumor': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
@@ -58,16 +59,19 @@ def check_rumor(text: str, args: tuple = ('',)):
         rumorflag = True
         return (rumorflag, msg)
 
-    result = text_similarity(text, 5)
-    result = sorted(result, key=lambda x: x[1], reverse=True)
-    similarity = result[0][1]
+    # result = text_similarity(text, 5)
+    result = lsi.check_rumor(text)
+    result = sorted(result, key=lambda x: x['相似度'], reverse=True)
+    similarity = result[0]['相似度']
 
     msg = '相似度: ' + f'{similarity: .2%}'
     if similarity >= 0.6:
-        msg += '\n這可能是謠言。'
+        msg += '\n這可能是謠言:\n'
+        msg += text
+        msg += '\n\n相關新聞: ' + result[0]['標題']
         rumorflag = True
     else:
-        msg += '\n這可能不是謠言。'
+        # msg += '\n這可能不是謠言:\n'
         rumorflag = False
 
     return (rumorflag, msg)
