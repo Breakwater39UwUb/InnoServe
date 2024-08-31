@@ -1,0 +1,9 @@
+停用字:
+	lsa_stopword.txt
+字典:
+	plaindictionary.txt
+切割後:
+	raw_corpus.txt
+資料集:
+	rumors.csv
+	rumors.json
