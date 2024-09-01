@@ -6,6 +6,7 @@ from pymysql.constants.ER import DUP_ENTRY
 import csv
 import json
 from my_packs import utils
+import uuid
 
 DEFAULT_DB = 'innoserve'
 # TODO: Add default host and tables.
@@ -329,6 +330,8 @@ def init_db(db_name: str = 'innoserve', host:str = 'localhost'):
 def query_user_token(userId:str):
     db = init_db()
     sql_select = "SELECT * FROM user_token WHERE UUID=%s AND IsDeleted=0"
+    if db is None:
+        return
     cursor = db.cursor()
     cursor.execute(sql_select,(userId,))
     result = cursor.fetchone()
@@ -339,6 +342,7 @@ def insert_user_token(userId:str):
     db = init_db()
     uuid_value = uuid.uuid4()
     sql_insert = "INSERT INTO user_token (Token, UUID, IsDeleted) VALUES (%s,%s,0)"
+    cursor = db.cursor()
     cursor.execute(sql_insert,(str(uuid_value),userId))
     db.commit()
     db.close()
@@ -355,6 +359,7 @@ def check_group_existed(userId:str, groupId:str):
 def insert_group(userId:str,groupId:str,name:str):
     db = init_db()
     sql_insert = "INSERT INTO user_groups (User_UUID, Group_UUID, Name, IsDeleted) VALUES (%s,%s,%s,0)"
+    cursor = db.cursor()
     cursor.execute(sql_insert,(userId,groupId,name))
     db.commit()
     db.close()
@@ -362,6 +367,7 @@ def insert_group(userId:str,groupId:str,name:str):
 def update_group(userId:str,groupId:str,name:str):
     db = init_db()
     sql_update = "UPDATE user_groups SET Name = %s WHERE User_UUID = %s AND Group_UUID = %s AND IsDeleted = 0"
+    cursor = db.cursor()
     cursor.execute(sql_update, (name, userId, groupId))
     db.commit()
     db.close()

@@ -7,5 +7,6 @@ def get_llama3_response(prompt:str):
         },
     ])
     print(response['message']['content'])
+    return(response['message']['content'])
 if __name__ == "__main__":
     get_llama3_response('你好嗎')

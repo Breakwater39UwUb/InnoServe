@@ -6,7 +6,8 @@ from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
-from bert.predict import bert_predict
+from .core import bert_predict
+from .llama3 import get_llama3_response
 commands_info = {
     '/help': '顯示所有可接受的命令。命令不區分大小寫。',
     '/check rumor': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
@@ -306,15 +307,21 @@ def unlink_group(userId:str,name:str):
         return False
 def predict_is_user_scaming(userId:str, groupId:str, content:str):
     userId_list = []
-    save_message(message=content, uuid= userId, groupid=groupId)
-    messages = query_user_message_for_predict(userId,groupId)
-    contents = [row[0] for row in messages]
-    combined_content = ''.join(contents)
-    if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
-        if bert_predict(combined_content, 'model_sc') == 1: #判斷是否被詐騙
+    #save_message(message=content, uuid= userId, groupid=groupId)
+    #messages = query_user_message_for_predict(userId,groupId)
+    #contents = [row[0] for row in messages]
+    #combined_content = ''.join(contents)
+    #if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+    if True:
+        #if bert_predict(combined_content, 'model_sc') == 1: #判斷是否被詐騙
             userId_list = query_userId_list_in_group(groupId)
-        update_message_after_predict(userId, groupId)
-    return userId_list
+            #response = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combine_content)
+            response = get_llama3_response('(簡短200字回答)我被詐騙了該怎麼處理?以上是我收到詐騙的訊息'+content)
+            print(response)
+        #update_message_after_predict(userId, groupId)
+    #return userId_list,combined_content
+            return response
+    return false
         
         
 
