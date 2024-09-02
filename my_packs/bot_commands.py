@@ -283,8 +283,8 @@ def login_user(userId:str):
         insert_user_token(userId)
 
 def link_group(userId:str, groupId:str, name:str):
-    if check_group_customName_existed:
-        return '群組名稱已存在'
+    # if check_group_customName_existed:
+    #     return '群組名稱已重複'
     if check_group_existed(userId, groupId) is None:
         insert_group(userId, groupId, name)
         return '已新增群組'
@@ -307,21 +307,20 @@ def unlink_group(userId:str,name:str):
         return False
 def predict_is_user_scaming(userId:str, groupId:str, content:str):
     userId_list = []
-    #save_message(message=content, uuid= userId, groupid=groupId)
-    #messages = query_user_message_for_predict(userId,groupId)
-    #contents = [row[0] for row in messages]
-    #combined_content = ''.join(contents)
-    #if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+    save_message(message=content, uuid= userId, groupid=groupId)
+    messages = query_user_message_for_predict(userId,groupId)
+    contents = [row[0] for row in messages]
+    combined_content = ''.join(contents)
+    # if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
     if True:
-        #if bert_predict(combined_content, 'model_sc') == 1: #判斷是否被詐騙
+        # if bert_predict(combined_content) == True: #判斷是否被詐騙
+        if True:
             userId_list = query_userId_list_in_group(groupId)
-            #response = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combine_content)
-            response = get_llama3_response('(簡短200字回答)我被詐騙了該怎麼處理?以上是我收到詐騙的訊息'+content)
+            response = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combined_content)
+            # response = get_llama3_response('(簡短200字回答)我被詐騙了該怎麼處理?以上是我收到詐騙的訊息'+content)
             print(response)
-        #update_message_after_predict(userId, groupId)
-    #return userId_list,combined_content
-            return response
-    return false
+        update_message_after_predict(userId, groupId)
+    return userId_list,response
         
         
 

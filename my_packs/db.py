@@ -312,7 +312,7 @@ def get_connection_args(remote: str='localhost'):
     if remote == 'lab404':
         return '192.168.196.201', 3306, 'lab404'
 
-def init_db(db_name: str = 'innoserve', host:str = 'localhost'):
+def init_db(db_name: str = 'innoserve', host:str = 'lab404'):
     log = utils.Debug_Logger('init_db')
 
     forward_ip, forward_port, pwd = get_connection_args(host)
@@ -394,17 +394,11 @@ def check_group_customName_existed(userId:str,name:str):
     cursor = db.cursor()
     cursor.execute(sql_select,(userId,))
     results = cursor.fetchall()  # 取得所有結果
-    # 取得所有名稱的清單
-    existing_names = [row[0] for row in results]
-    
     cursor.close()
     db.close()
-    
-    # 檢查 name 是否在現有名稱清單中
-    if name in existing_names:
-        return True
-    else:
-        return False
+    print("Query results:", results)
+    names_list = [n[0] for n in results]
+    return name in names_list
 def save_user_message_in_group(userId:str, groupId:str, content:str):
     db = init_db(host='lab404')
     sql_insert = "INSERT INTO message (UUID, GroupId, Content, IsChecked) VALUES (%s,%s,%s,0)"
@@ -436,6 +430,8 @@ def query_userId_list_in_group(groupId):
     results = cursor.fetchall()
     db.commit()
     db.close()
-    return results
+    userId_list = [n[0] for n in results]
+    print(userId_list)
+    return userId_list
 
 

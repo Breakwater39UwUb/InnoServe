@@ -115,12 +115,10 @@ def handle_message(event):
         if message_text.startswith('/')!= True:
             print(message_text)
             results = predict_is_user_scaming(user_id, group_id, message_text)
-            #line_bot_api.push_message(user_id, TextSendMessage(text='偵測到詐騙訊息!\n'+results))
-            line_bot_api.push_message(user_id,TextSendMessage(text=results))
-            return 
-            #if results!=None:
-                #reply_text = f'在群組{group_id}共有{len(results)}人被詐騙'
-                #print(reply_text)
+            print(results)
+            send_list = [n[0] for n in results[0]]
+            for n in send_list:
+                line_bot_api.push_message(n, TextSendMessage(text=results[1]))
     else:
         if message_text == '/綁定使用者':
             login_user(user_id)
