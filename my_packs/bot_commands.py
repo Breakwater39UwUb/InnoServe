@@ -1,6 +1,6 @@
 import os, sys
 # Add the directory containing the 'bert' package to the Python path
-sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'bert')))
+sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'my_packs')))
 # print('-------------------------------------------------->'+os.getcwd())
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member

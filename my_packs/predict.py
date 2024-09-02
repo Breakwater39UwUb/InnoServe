@@ -1,32 +1,32 @@
 import torch
 import pickle
-from .core import to_bert_ids, use_model
+from my_packs.core import to_bert_ids, use_model
 from typing import Literal
 
 # Load models, tokenizers, and data features globally
 model_setting_sc = {
     "model_name":"bert", 
-    "config_file_path":"bert/trained_model/config.json", 
-    "model_file_path":"bert/trained_model/model.safetensors", 
-    "vocab_file_path":"bert/bert-base-chinese-vocab.txt",
+    "config_file_path":"./my_packs/bert/trained_model/config.json", 
+    "model_file_path":"./my_packs/bert/trained_model/model.safetensors", 
+    "vocab_file_path":"./my_packs/bert/bert-base-chinese-vocab.txt",
     "num_labels":2  # 分幾類 
 }
 '''Model settings for scam conversation predictions'''
 
 model_setting_pd = {
     "model_name": "bert", 
-    "config_file_path": "bert/trained_model/config_pd.json", 
-    "model_file_path": "bert/trained_model/model_pd.safetensors", 
-    "vocab_file_path": "bert/bert-base-chinese-vocab.txt",
+    "config_file_path": "./my_packs/bert/trained_model/config_pd.json", 
+    "model_file_path": "./my_packs/bert/trained_model/model_pd.safetensors", 
+    "vocab_file_path": "./my_packs/bert/bert-base-chinese-vocab.txt",
     "num_labels": 2
 }
 '''Model configuration for personal data predictions'''
 
-with open('bert/trained_model/data_features.pkl', 'rb') as pkl_file1:
+with open('./my_packs/bert/trained_model/data_features.pkl', 'rb') as pkl_file1:
     data_features_sc = pickle.load(pkl_file1)
 answer_dic_sc = data_features_sc['answer_dic']
 
-with open('bert/trained_model/data_features_pd.pkl', 'rb') as pkl_file2:
+with open('./my_packs/bert/trained_model/data_features_pd.pkl', 'rb') as pkl_file2:
     data_features_pd = pickle.load(pkl_file2)
 answer_dic_pd = data_features_pd['answer_dic']
 
