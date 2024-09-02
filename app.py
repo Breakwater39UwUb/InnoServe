@@ -50,36 +50,6 @@ def handle_message(event):
     reply_text = '您可以輸入 /help 以獲取更多資訊。'
     push_text = None
 
-    # Detect rumors
-    rumor_result = check_rumor(message_text) # The tuple is used for test case
-    if rumor_result[0] == True:
-        line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
-
-    # Detect suspicious Line ID
-    dangerous_account = auto_check_line_id(message_text, group_info) # The tuple is used for test case
-    if dangerous_account[1] is not None:
-        push_text = dangerous_account[0]
-        members_to_alert = set(find_group_member(user_id, group_id))
-        for member in members_to_alert.copy():
-            member = str(member)
-            line_bot_api.push_message(member, TextSendMessage(text=push_text))
-            members_to_alert.remove(member)
-
-    # Detect scam sites
-    dangerous_url = auto_check_url(message_text, group_info) # The tuple is used for test case
-    if dangerous_url[1] != []:
-        push_text = dangerous_url[0] + dangerous_url[1]
-        members_to_alert = set(find_group_member(user_id, group_id))
-        for member in members_to_alert.copy():
-            member = str(member)
-            line_bot_api.push_message(member, TextSendMessage(text=push_text))
-            members_to_alert.remove(member)
-
-    # Detect personal data
-    pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
-    if pdResult[0] == True:
-        line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
-
     if message_text == '/status':
         reply_text = '這是 /status 的保留關鍵字！'
         line_bot_api.push_message(user_id, TextSendMessage(text=reply_text))
@@ -88,6 +58,35 @@ def handle_message(event):
         reply_text = help()
     #判斷事件來源為群組或單使用者
     if event.source.type=='group':
+        # Detect rumors
+        rumor_result = check_rumor(message_text) # The tuple is used for test case
+        if rumor_result[0] == True:
+            line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
+
+        # Detect suspicious Line ID
+        dangerous_account = auto_check_line_id(message_text, group_info) # The tuple is used for test case
+        if dangerous_account[1] is not None:
+            push_text = dangerous_account[0]
+            members_to_alert = set(find_group_member(user_id, group_id))
+            for member in members_to_alert.copy():
+                member = str(member)
+                line_bot_api.push_message(member, TextSendMessage(text=push_text))
+                members_to_alert.remove(member)
+
+        # Detect scam sites
+        dangerous_url = auto_check_url(message_text, group_info) # The tuple is used for test case
+        if dangerous_url[1] != []:
+            push_text = dangerous_url[0] + dangerous_url[1]
+            members_to_alert = set(find_group_member(user_id, group_id))
+            for member in members_to_alert.copy():
+                member = str(member)
+                line_bot_api.push_message(member, TextSendMessage(text=push_text))
+                members_to_alert.remove(member)
+
+        # Detect personal data
+        pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
+        if pdResult[0] == True:
+            line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
 
         if message_text == '/check rumor':
             waiting_for_rumor_check.add(user_id)
