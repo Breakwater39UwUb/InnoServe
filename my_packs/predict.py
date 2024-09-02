@@ -1,6 +1,6 @@
 import torch
 import pickle
-from bert.core import to_bert_ids, use_model
+from .core import to_bert_ids, use_model
 from typing import Literal
 
 # Load models, tokenizers, and data features globally
