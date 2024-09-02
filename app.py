@@ -47,14 +47,10 @@ def handle_message(event):
         group_info = line_bot_api.get_group_summary(group_id=group_id)
     except:
         group_id = None
-    reply_text = '您可以輸入 /help 以獲取更多資訊。'
+    reply_text = '您可以輸入 /說明 以獲取更多資訊。'
     push_text = None
 
-    if message_text == '/status':
-        reply_text = '這是 /status 的保留關鍵字！'
-        line_bot_api.push_message(user_id, TextSendMessage(text=reply_text))
-
-    if message_text == '/help':
+    if message_text == '/說明':
         reply_text = help()
     #判斷事件來源為群組或單使用者
     if event.source.type=='group':
@@ -88,21 +84,21 @@ def handle_message(event):
         if pdResult[0] == True:
             line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
 
-        if message_text == '/check rumor':
+        if message_text == '/檢查謠言':
             waiting_for_rumor_check.add(user_id)
             reply_text = commands_info[message_text]
         elif user_id in waiting_for_rumor_check:
             waiting_for_rumor_check.remove(user_id)
             reply_text = check_rumor(message_text)
 
-        if message_text == '/check scam site':
+        if message_text == '/檢查釣魚網站':
             waiting_for_url_check.add(user_id)
             reply_text = commands_info[message_text]
         elif user_id in waiting_for_url_check:
             waiting_for_url_check.remove(user_id)
             reply_text = check_scam_site(message_text)
 
-        if message_text == '/check line id':
+        if message_text == '/檢查詐騙帳號':
             waiting_for_id_check.add(user_id)
             reply_text = commands_info[message_text]
         elif user_id in waiting_for_id_check:

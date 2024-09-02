@@ -9,19 +9,19 @@ from my_packs.db import query_url, query_line_id, query_user_token, insert_user_
 from my_packs.predict import bert_predict
 from LSI import lsi
 commands_info = {
-    '/help': '顯示所有可接受的命令。命令不區分大小寫。',
-    '/check rumor': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
-    '/check scam site': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
-    '/check line id': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
+    '/說明': '顯示所有可接受的命令。命令不區分大小寫。',
+    '/檢查謠言': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
+    '/檢查釣魚網站': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
+    '/檢查詐騙帳號': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
     '/show group id': '顯示當前群組的群組ID。',
     '/save group member': '將給定訊息的群組成員保存到資料庫中。'
 }
 
 commands = {
-    'help': '/help',
-    'check_rumor': '/check rumor',
-    'check_url': '/check scam site',
-    'check_line_id': '/check line id',
+    'help': '/說明',
+    'check_rumor': '/檢查謠言',
+    'check_url': '/檢查釣魚網站',
+    'check_line_id': '/檢查詐騙帳號',
     'show_group_id': '/show group id',
     'save_group_member': '/save group member'
 }
