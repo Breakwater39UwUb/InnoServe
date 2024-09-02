@@ -52,6 +52,26 @@ def handle_message(event):
 
     if message_text == '/說明':
         reply_text = help()
+    if message_text == '/檢查謠言':
+        waiting_for_rumor_check.add(user_id)
+        reply_text = commands_info[message_text]
+    elif user_id in waiting_for_rumor_check:
+        waiting_for_rumor_check.remove(user_id)
+        reply_text = check_rumor(message_text)
+
+    if message_text == '/檢查釣魚網站':
+        waiting_for_url_check.add(user_id)
+        reply_text = commands_info[message_text]
+    elif user_id in waiting_for_url_check:
+        waiting_for_url_check.remove(user_id)
+        reply_text = check_scam_site(message_text)
+
+    if message_text == '/檢查詐騙帳號':
+        waiting_for_id_check.add(user_id)
+        reply_text = commands_info[message_text]
+    elif user_id in waiting_for_id_check:
+        waiting_for_id_check.remove(user_id)
+        reply_text = check_line_id(message_text)
     #判斷事件來源為群組或單使用者
     if event.source.type=='group':
         # Detect rumors
@@ -84,26 +104,7 @@ def handle_message(event):
         if pdResult[0] == True:
             line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
 
-        if message_text == '/檢查謠言':
-            waiting_for_rumor_check.add(user_id)
-            reply_text = commands_info[message_text]
-        elif user_id in waiting_for_rumor_check:
-            waiting_for_rumor_check.remove(user_id)
-            reply_text = check_rumor(message_text)
-
-        if message_text == '/檢查釣魚網站':
-            waiting_for_url_check.add(user_id)
-            reply_text = commands_info[message_text]
-        elif user_id in waiting_for_url_check:
-            waiting_for_url_check.remove(user_id)
-            reply_text = check_scam_site(message_text)
-
-        if message_text == '/檢查詐騙帳號':
-            waiting_for_id_check.add(user_id)
-            reply_text = commands_info[message_text]
-        elif user_id in waiting_for_id_check:
-            waiting_for_id_check.remove(user_id)
-            reply_text = check_line_id(message_text)
+        
 
         if message_text == '/show group id':
             reply_text = f'當前群組 ID: {group_id}'
