@@ -316,11 +316,10 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str):
         # if bert_predict(combined_content) == True: #判斷是否被詐騙
         if True:
             userId_list = query_userId_list_in_group(groupId)
-            response = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combined_content)
-            # response = get_llama3_response('(簡短200字回答)我被詐騙了該怎麼處理?以上是我收到詐騙的訊息'+content)
-            print(response)
+            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combined_content)
+            response_prefix= '從您綁定的群組中偵測到詐騙訊息:'+combined_content+'\n'
         update_message_after_predict(userId, groupId)
-    return userId_list,response
+    return userId_list,response_prefix+response_from_llama
         
         
 

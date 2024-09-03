@@ -422,8 +422,9 @@ def update_message_after_predict(userId:str,groupId:str):
     cursor.execute(sql_update,(userId,groupId))
     db.commit()
     db.close()
-def query_userId_list_in_group(groupId):
+def query_userId_list_in_group(groupId:str):
     db=init_db(host='lab404')
+    print('groupId:'+groupId)
     sql_query='SELECT a.User_UUID FROM user_groups a WHERE a.Group_UUID = %s AND a.IsDeleted = 0'
     cursor = db.cursor()
     cursor.execute(sql_query,(groupId,))

@@ -113,11 +113,10 @@ def handle_message(event):
         if message_text == '/show group id':
             reply_text = f'當前群組 ID: {group_id}'
         if message_text.startswith('/')!= True:
-            print(message_text)
             results = predict_is_user_scaming(user_id, group_id, message_text)
             print(results)
-            send_list = [n[0] for n in results[0]]
-            for n in send_list:
+            for n in results[0]:
+                print('n:'+n)
                 line_bot_api.push_message(n, TextSendMessage(text=results[1]))
     else:
         if message_text == '/綁定使用者':
