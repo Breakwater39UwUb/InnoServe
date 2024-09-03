@@ -1,6 +1,6 @@
 import os, sys
 # Add the directory containing the 'bert' package to the Python path
-sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'bert')))
+sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'my_packs')))
 # print('-------------------------------------------------->'+os.getcwd())
 from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
@@ -8,20 +8,22 @@ from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
 from .core import bert_predict
 from .llama3 import get_llama3_response
+from my_packs.predict import bert_predict as bert_predict_from_my_packs
+from LSI import lsi
 commands_info = {
-    '/help': '顯示所有可接受的命令。命令不區分大小寫。',
-    '/check rumor': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
-    '/check scam site': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
-    '/check line id': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
+    '/說明': '顯示所有可接受的命令。命令不區分大小寫。',
+    '/檢查謠言': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
+    '/檢查釣魚網站': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
+    '/檢查詐騙帳號': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
     '/show group id': '顯示當前群組的群組ID。',
     '/save group member': '將給定訊息的群組成員保存到資料庫中。'
 }
 
 commands = {
-    'help': '/help',
-    'check_rumor': '/check rumor',
-    'check_url': '/check scam site',
-    'check_line_id': '/check line id',
+    'help': '/說明',
+    'check_rumor': '/檢查謠言',
+    'check_url': '/檢查釣魚網站',
+    'check_line_id': '/檢查詐騙帳號',
     'show_group_id': '/show group id',
     'save_group_member': '/save group member'
 }
@@ -59,16 +61,19 @@ def check_rumor(text: str, args: tuple = ('',)):
         rumorflag = True
         return (rumorflag, msg)
 
-    result = text_similarity(text, 5)
-    result = sorted(result, key=lambda x: x[1], reverse=True)
-    similarity = result[0][1]
+    # result = text_similarity(text, 5)
+    result = lsi.check_rumor(text)
+    result = sorted(result, key=lambda x: x['相似度'], reverse=True)
+    similarity = result[0]['相似度']
 
     msg = '相似度: ' + f'{similarity: .2%}'
     if similarity >= 0.6:
-        msg += '\n這可能是謠言。'
+        msg += '\n這可能是謠言:\n'
+        msg += text
+        msg += '\n\n相關新聞: ' + result[0]['標題']
         rumorflag = True
     else:
-        msg += '\n這可能不是謠言。'
+        # msg += '\n這可能不是謠言:\n'
         rumorflag = False
 
     return (rumorflag, msg)
@@ -271,7 +276,7 @@ def auto_check_PersonalData(text: str,
         pdFlag = True
         result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
         result_msg += '身分證號碼: ' + text
-    if bert_predict(text, 'model_pd'):
+    if bert_predict_from_my_packs(text, 'model_pd'):
         pdFlag = True
         result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
         result_msg += '個人/隱私資料: ' + text
