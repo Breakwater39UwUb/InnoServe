@@ -1,5 +1,6 @@
 from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
+from linebot.models import TemplateSendMessage, ButtonsTemplate, MessageAction
 from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
 import mypath
@@ -115,7 +116,30 @@ def handle_message(event):
                 print('n:'+n)
                 line_bot_api.push_message(n, TextSendMessage(text=results[1]))
     else:
-        if message_text == '/綁定使用者':
+        if message_text == '/說明':
+            button1 = MessageAction(label="說明整體流程", text="/說明整體流程")
+            button2 = MessageAction(label="如何綁定群組", text="/如何綁定群組")
+            button3 = MessageAction(label="如何解除群組", text="/如何解除群組")
+            buttons_template = ButtonsTemplate(
+                title='說明選單',
+                text='請選擇:',
+                actions=[button1,button2,button3]
+            )
+            template_message = TemplateSendMessage(
+                alt_text='Buttons Template',
+                template = buttons_template
+            )
+            line_bot_api.reply_message(
+                event.reply_token,
+                template_message
+            )
+        elif message_text == '/如何綁定群組':
+            reply_text = '輸入/綁定群組 群組ID 群組名稱'
+        elif message_text == '/如何解除群組':
+            reply_text = '輸入/解除群組 群組名稱'
+        elif message_text == '/說明整體流程':
+            reply_text = '1.請先綁定使用者\n2.邀請機器人至任一群組\n3.在群組內輸入/群組ID\n4.透過該群組ID做綁定'
+        elif message_text == '/綁定使用者':
             login_user(user_id)
             reply_text = '綁定成功!'
         elif message_text == '/已綁定的群組':
