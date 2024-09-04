@@ -11,21 +11,28 @@ from .llama3 import get_llama3_response
 from my_packs.predict import bert_predict as bert_predict_from_my_packs
 from LSI import lsi
 commands_info = {
-    '/說明': '顯示所有可接受的命令。命令不區分大小寫。',
-    '/檢查謠言': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
-    '/檢查釣魚網站': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
-    '/檢查詐騙帳號': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
-    '/show group id': '顯示當前群組的群組ID。',
-    '/save group member': '將給定訊息的群組成員保存到資料庫中。'
+    '/說明': '顯示所有可接受的指令。',
+    '/綁定群組': '貼上群組ID來綁定群組。',
+    '/解除綁定': '貼上群組名稱(或ID)來解除綁定群組。',
+    '/已綁定的群組': '顯示已綁定的群組列表。',
+    '/群組ID': '顯示當前群組的群組ID。'
+    # '/檢查謠言': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
+    # '/檢查釣魚網站': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
+    # '/檢查詐騙帳號': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
+    # '/save group member': '將給定訊息的群組成員保存到資料庫中。'
 }
 
 commands = {
     'help': '/說明',
     'check_rumor': '/檢查謠言',
-    'check_url': '/檢查釣魚網站',
+    'check_scam_site': '/檢查釣魚網站',
     'check_line_id': '/檢查詐騙帳號',
-    'show_group_id': '/show group id',
-    'save_group_member': '/save group member'
+    'show_group_id': '/群組ID',
+    'save_group_member': '/save group member',
+    'login_user': '/綁定使用者',
+    'link_group': '/綁定群組',
+    'unlink_group': '/解除綁定',
+    'get_link_group_list': '/已綁定的群組',
 }
 
 def help():
