@@ -12,8 +12,8 @@ line_bot_api = LineBotApi(mypath.CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(mypath.CHANNEL_SECRET)
 
 # store user id to reply
-waiting_for_rumor_check = set()
-waiting_for_url_check = set()
+waiting_for_group_link = set()
+waiting_for_group_unlink = set()
 waiting_for_id_check = set()
 
 members_to_alert = set()
@@ -40,54 +40,29 @@ def callback():
 @handler.add(MessageEvent, message=TextMessage)
 def handle_message(event):
     message_text = event.message.text
-    # message_text = str.lower(message_text)
     user_id = event.source.user_id
     try:
         group_id = event.source.group_id
         group_info = line_bot_api.get_group_summary(group_id=group_id)
     except:
         group_id = None
-    reply_text = '您可以輸入 /說明 以獲取更多資訊。'
+    reply_text = ''
     push_text = None
 
-    if message_text == '/說明':
-        reply_text = help()
-    if message_text == '/檢查謠言':
-        waiting_for_rumor_check.add(user_id)
-        reply_text = commands_info[message_text]
-    elif user_id in waiting_for_rumor_check:
-        waiting_for_rumor_check.remove(user_id)
-        reply_text = check_rumor(message_text)
-
-    if message_text == '/檢查釣魚網站':
-        waiting_for_url_check.add(user_id)
-        reply_text = commands_info[message_text]
-    elif user_id in waiting_for_url_check:
-        waiting_for_url_check.remove(user_id)
-        reply_text = check_scam_site(message_text)
-
-    if message_text == '/檢查詐騙帳號':
-        waiting_for_id_check.add(user_id)
-        reply_text = commands_info[message_text]
-    elif user_id in waiting_for_id_check:
-        waiting_for_id_check.remove(user_id)
-        reply_text = check_line_id(message_text)
-    #判斷事件來源為群組或單使用者
+    #判斷事件來源為群組
     if event.source.type=='group':
-        # Detect rumors
-        rumor_result = check_rumor(message_text) # The tuple is used for test case
-        if rumor_result[0] == True:
-            line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
+        # 預測詐騙訊息
+        if message_text.startswith('/')!= True:
+            results = predict_is_user_scaming(user_id, group_id, message_text)
+            print(results)
+            for user in results[0]:
+                print('n:'+user)
+                line_bot_api.push_message(user, TextSendMessage(text=results[1]))
 
-        # Detect suspicious Line ID
-        dangerous_account = auto_check_line_id(message_text, group_info) # The tuple is used for test case
-        if dangerous_account[1] is not None:
-            push_text = dangerous_account[0]
-            members_to_alert = set(find_group_member(user_id, group_id))
-            for member in members_to_alert.copy():
-                member = str(member)
-                line_bot_api.push_message(member, TextSendMessage(text=push_text))
-                members_to_alert.remove(member)
+        # Detect personal data
+        pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
+        if pdResult[0] == True:
+            line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
 
         # Detect scam sites
         dangerous_url = auto_check_url(message_text, group_info) # The tuple is used for test case
@@ -99,42 +74,59 @@ def handle_message(event):
                 line_bot_api.push_message(member, TextSendMessage(text=push_text))
                 members_to_alert.remove(member)
 
-        # Detect personal data
-        pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
-        if pdResult[0] == True:
-            line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
+        # Detect suspicious Line ID
+        dangerous_account = auto_check_line_id(message_text, group_info) # The tuple is used for test case
+        if dangerous_account[1] is not None:
+            push_text = dangerous_account[0]
+            members_to_alert = set(find_group_member(user_id, group_id))
+            for member in members_to_alert.copy():
+                member = str(member)
+                line_bot_api.push_message(member, TextSendMessage(text=push_text))
+                members_to_alert.remove(member)
 
-        
+        # Detect rumors
+        rumor_result = check_rumor(message_text) # The tuple is used for test case
+        if rumor_result[0] == True:
+            line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
 
         if message_text == '/show group id':
             reply_text = f'當前群組 ID: {group_id}'
-        if message_text.startswith('/')!= True:
-            results = predict_is_user_scaming(user_id, group_id, message_text)
-            print(results)
-            for n in results[0]:
-                print('n:'+n)
-                line_bot_api.push_message(n, TextSendMessage(text=results[1]))
-    else:
+            line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
+    else:   # 判斷事件來源為圖文選單
+        if message_text == '/說明':
+            reply_text = help()
+
         if message_text == '/綁定使用者':
             login_user(user_id)
             reply_text = '綁定成功!'
         elif message_text == '/已綁定的群組':
             reply_text = get_link_group_list(user_id)
-        elif event.message.text.startswith('/綁定群組'):
-            group_uuid = event.message.text.replace('/綁定群組','').split(',',1)[0].strip().replace('/','')
-            name = event.message.text.replace('/綁定群組','').split(',',1)[1].strip()
+        elif event.message.text.startswith('/綁定群組') and not user_id in waiting_for_group_link:
+            waiting_for_group_link.add(user_id)
+            reply_text = '貼上群組ID'
+        elif user_id in waiting_for_group_link:
+            group_uuid = message_text.replace('當前群組 ID: ','')
+            group_info = line_bot_api.get_group_summary(group_id=group_uuid)
+            name = group_info.group_name
             reply_text = link_group(user_id, group_uuid, name)
-        elif event.message.text.startswith('/解除綁定'):
+            waiting_for_group_link.remove(user_id)
+        elif event.message.text.startswith('/解除綁定') and not user_id in waiting_for_group_unlink:
+            waiting_for_group_unlink.add(user_id)
+            reply_text = '貼上群組名稱'
+        elif user_id in waiting_for_group_unlink:
             name = event.message.text.replace('/解除綁定','').strip()
             if unlink_group(user_id, name):
                 reply_text='解除綁定成功!'
             else: 
                 reply_text='群組不存在!'
+            waiting_for_group_unlink.remove(user_id)
+        line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
 
     # dev block to satisfy the database structure
     if message_text == '/dev get member id':
         member_profile = line_bot_api.get_group_member_profile(group_id=group_id, user_id=user_id)
         reply_text = f'{member_profile.display_name}\n{member_profile.user_id}'
+        line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
 
     # dev block to satisfy the database structure
     if message_text == '/save group member':
@@ -142,13 +134,7 @@ def handle_message(event):
         reply_text = save_member(uuid=user_id,
                                  member_name=member_profile.display_name,
                                  group_id=group_id)
-
-    line_bot_api.reply_message(
-        event.reply_token,
-        TextSendMessage(text=reply_text)
-    )
-    save_message(message=message_text, groupid=group_id, uuid=user_id)
-
+        line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
 if __name__ == "__main__":
     app.debug = True
     app.run(port=80)
