@@ -43,7 +43,7 @@ MenuFlex = {
         "height": "sm",
         "action": {
           "type": "message",
-          "label": "顯示已綁定的群組",
+          "label": "顯示已綁定群組",
           "text": "/已綁定的群組"
         }
       },
@@ -213,7 +213,7 @@ GroupFuncDescFlex = {
                 "type": "text",
                 "text": "傳送ID給機器人後，會從兩種訊息中擇一回覆，綁定成功或是重新要求輸入群組ID。",
                 "wrap": True,
-                "margin": "xxl"
+                "margin": "md"
               },
               {
                 "type": "text",
@@ -326,22 +326,108 @@ GroupFuncDescFlex = {
                 "type": "text",
                 "text": "傳送群組名稱給機器人後，會從兩種訊息中擇一回覆，解除綁定成功或是不存在的群組。",
                 "wrap": True,
-                "margin": "xxl"
+                "margin": "md"
               },
               {
                 "type": "text",
-                "text": "若機器人多次回覆群組不存在，請仔細檢查群組名稱是否正確或是從群組功能列表中，選擇 \"顯示已綁定的群組\"確認群組名稱。",
+                "text": "若機器人多次回覆群組不存在，請仔細檢查群組名稱是否正確或是從群組功能列表中，選擇 \"顯示已綁定群組\"確認群組名稱。",
                 "wrap": True
               }
             ],
             "alignItems": "flex-start",
             "paddingStart": "none"
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "顯示已綁定群組步驟",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold"
+              },
+              {
+                "type": "box",
+                "layout": "horizontal",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "1. 圖文選單點選",
+                    "offsetStart": "none"
+                  },
+                  {
+                    "type": "text",
+                    "text": "\"群組功能列表\"",
+                    "align": "end"
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "layout": "horizontal",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "2. 點選訊息按鈕",
+                    "offsetStart": "none"
+                  },
+                  {
+                    "type": "text",
+                    "text": "\"顯示已綁定群組\"",
+                    "align": "end",
+                    "margin": "none",
+                    "offsetStart": "none"
+                  }
+                ],
+                "paddingEnd": "none",
+                "spacing": "none"
+              },
+              {
+                "type": "box",
+                "layout": "horizontal",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "3. 機器人將列出已綁定群組列表",
+                    "offsetStart": "none"
+                  }
+                ]
+              }
+            ],
+            "alignItems": "flex-start",
+            "spacing": "none"
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "顯示已綁定群組",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold"
+              },
+              {
+                "type": "text",
+                "size": "md",
+                "color": "#555555",
+                "flex": 0,
+                "wrap": True,
+                "margin": "none",
+                "offsetStart": "none",
+                "text": "列出您已綁定的群組列表。"
+              }
+            ]
           }
         ]
-      },
-      {
-        "type": "separator",
-        "margin": "xxl"
       }
     ]
   },
