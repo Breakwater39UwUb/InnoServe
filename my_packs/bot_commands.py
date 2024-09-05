@@ -74,7 +74,7 @@ def check_rumor(text: str, args: tuple = ('',)):
     similarity = result[0]['相似度']
 
     msg = '相似度: ' + f'{similarity: .2%}'
-    if similarity >= 0.6:
+    if similarity >= 0.8:
         msg += '\n這可能是謠言:\n'
         msg += text
         msg += '\n\n相關新聞: ' + result[0]['標題']
@@ -194,8 +194,9 @@ def auto_check_url(message: str,
 
     if scam_sites != []:
         temp = '\n'.join(scam_sites)
+        temp = temp.replace('.', ' ')
         result_msg = f'來自 {group_info.group_name}\n'
-        result_msg += f'以下網址是內政部警政署記錄的詐騙網站。\n{temp}'
+        result_msg += f'以下網址是內政部警政署記錄的詐騙網站，請勿點擊或前往。\n{temp}'
     result = (result_msg, scam_sites)
 
     return result
