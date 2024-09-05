@@ -2,9 +2,11 @@ from flask import Flask, request, abort
 from linebot import LineBotApi, WebhookHandler
 from linebot.exceptions import InvalidSignatureError
 from linebot.models import MessageEvent, TextMessage, TextSendMessage
+from linebot.models import FlexSendMessage, BubbleContainer, ImageComponent
 import mypath
 from my_packs.bot_commands import *
 from my_packs.db import save_message, find_group_member
+from my_packs.FlexTemplates import MenuFlex
 
 app = Flask(__name__)
 
@@ -66,7 +68,7 @@ def handle_message(event):
         # Detect scam sites
         dangerous_url = auto_check_url(message_text, group_info) # The tuple is used for test case
         if dangerous_url[1] != []:
-            push_text = dangerous_url[0] + dangerous_url[1]
+            push_text = dangerous_url[0]# + dangerous_url[1]
             members_to_alert = set(find_group_member(user_id, group_id))
             for member in members_to_alert.copy():
                 member = str(member)
@@ -141,9 +143,12 @@ def handle_message(event):
                 user_state[user_id] = 'group_unlink_step_1'
                 reply_text = '請貼上要解除綁定的群組名稱\n或輸入 /取消 取消操作'
             elif message_text == '/取消':
-                reply_text = "目前沒有進行中的操作可取消。"
+                reply_text = '目前沒有進行中的操作可取消。'
+            # elif message_text == 'flex':
+            #     reply_text = MenuFlex
+            #     line_bot_api.push_message('你的 User ID', FlexSendMessage(contents=reply_text))
             else:
-                reply_text = "無效的指令\n請使用 /說明 查看所有可用的指令。"
+                reply_text = '無效的指令\n請使用 /說明 查看所有可用的指令。'
 
         # Send the reply to the user
         line_bot_api.reply_message(event.reply_token, TextSendMessage(text=reply_text))
