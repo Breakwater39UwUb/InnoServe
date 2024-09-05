@@ -11,10 +11,8 @@ app = Flask(__name__)
 line_bot_api = LineBotApi(mypath.CHANNEL_ACCESS_TOKEN)
 handler = WebhookHandler(mypath.CHANNEL_SECRET)
 
-# store user id to reply
-waiting_for_group_link = set()
-waiting_for_group_unlink = set()
-waiting_for_id_check = set()
+# store user id and state to reply
+user_state = {}
 
 members_to_alert = set()
 '''Set of members to alert for suspicious messages in the group'''
@@ -47,6 +45,7 @@ def handle_message(event):
     except:
         group_id = None
     reply_text = ''
+    default_reply_text = '請從圖文選單中選擇功能。'
     push_text = None
 
     #判斷事件來源為群組
@@ -93,34 +92,61 @@ def handle_message(event):
             reply_text = f'當前群組 ID: {group_id}'
             line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
     else:   # 判斷事件來源為圖文選單
-        if message_text == '/說明':
-            reply_text = help()
+            # Check if the user is in the middle of a process
+        if user_id in user_state:
+            current_process = user_state[user_id]
 
-        if message_text == '/綁定使用者':
-            login_user(user_id)
-            reply_text = '綁定成功!'
-        elif message_text == '/已綁定的群組':
-            reply_text = get_link_group_list(user_id)
-        elif event.message.text.startswith('/綁定群組') and not user_id in waiting_for_group_link:
-            waiting_for_group_link.add(user_id)
-            reply_text = '貼上群組ID'
-        elif user_id in waiting_for_group_link:
-            group_uuid = message_text.replace('當前群組 ID: ','')
-            group_info = line_bot_api.get_group_summary(group_id=group_uuid)
-            name = group_info.group_name
-            reply_text = link_group(user_id, group_uuid, name)
-            waiting_for_group_link.remove(user_id)
-        elif event.message.text.startswith('/解除綁定') and not user_id in waiting_for_group_unlink:
-            waiting_for_group_unlink.add(user_id)
-            reply_text = '貼上群組名稱'
-        elif user_id in waiting_for_group_unlink:
-            name = event.message.text.replace('/解除綁定','').strip()
-            if unlink_group(user_id, name):
-                reply_text='解除綁定成功!'
-            else: 
-                reply_text='群組不存在!'
-            waiting_for_group_unlink.remove(user_id)
-        line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
+            # Handle ongoing group binding process
+            if current_process == 'group_link_step_1':
+                group_uuid = message_text.replace('當前群組 ID: ','').strip()
+                if message_text == '/取消':
+                    reply_text = "綁定群組操作已取消。"
+                    del user_state[user_id]  # Clear state and cancel operation
+                else:
+                    group_uuid = message_text.replace('當前群組 ID: ','').strip()
+                    try:
+                        group_info = line_bot_api.get_group_summary(group_id=group_uuid)
+                        name = group_info.group_name
+                        reply_text = link_group(user_id, group_uuid, name)
+                        reply_text += "\n群組綁定成功!"
+                        del user_state[user_id]  # Clear state after successful binding
+                    except:
+                        reply_text = "無效的群組ID，請重新貼上正確的群組ID\n或輸入 /取消 取消操作。"
+
+            # Handle ongoing group unlinking process
+            elif current_process == 'group_unlink_step_1':
+                if message_text == '/取消':
+                    reply_text = "解除綁定操作已取消。"
+                    del user_state[user_id]  # Clear state and cancel operation
+                else:
+                    name = message_text.strip()
+                    if unlink_group(user_id, name):
+                        reply_text = '解除綁定成功!'
+                    else:
+                        reply_text = '群組不存在!'
+                    del user_state[user_id]  # Clear state after unlinking
+        else:
+            # Handle initial commands
+            if message_text == '/說明':
+                reply_text = help()
+            elif message_text == '/綁定使用者':
+                login_user(user_id)
+                reply_text = '綁定成功!'
+            elif message_text == '/已綁定的群組':
+                reply_text = get_link_group_list(user_id)
+            elif message_text == '/綁定群組':
+                user_state[user_id] = 'group_link_step_1'
+                reply_text = '請貼上群組ID或輸入 /取消 取消操作'
+            elif message_text == '/解除綁定':
+                user_state[user_id] = 'group_unlink_step_1'
+                reply_text = '請貼上要解除綁定的群組名稱\n或輸入 /取消 取消操作'
+            elif message_text == '/取消':
+                reply_text = "目前沒有進行中的操作可取消。"
+            else:
+                reply_text = "無效的指令\n請使用 /說明 查看所有可用的指令。"
+
+        # Send the reply to the user
+        line_bot_api.reply_message(event.reply_token, TextSendMessage(text=reply_text))
 
     # dev block to satisfy the database structure
     if message_text == '/dev get member id':
