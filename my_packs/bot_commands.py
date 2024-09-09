@@ -2,7 +2,6 @@ import os, sys
 # Add the directory containing the 'bert' package to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'my_packs')))
 # print('-------------------------------------------------->'+os.getcwd())
-from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
