@@ -6,7 +6,7 @@ from linebot.models import FlexSendMessage, BubbleContainer, ImageComponent
 import mypath
 from my_packs.bot_commands import *
 from my_packs.db import save_message, find_group_member
-from my_packs.FlexTemplates import MenuFlex, GroupFuncDescFlex, BotInfoFlex
+from my_packs.FlexTemplates import MenuFlex, GroupFuncDescFlex, BotInfoFlex, BotDesc
 
 app = Flask(__name__)
 
@@ -127,11 +127,21 @@ def handle_message(event):
                     else:
                         reply_text = '群組不存在!'
                     del user_state[user_id]  # Clear state after unlinking
+
+            # Handle description button menu
+            elif current_process == '':
+                pass
         else:
             # Handle initial commands
             if message_text == '/說明':
-                reply_text = BotInfoFlex
+                reply_text = BotDesc
                 alt_relpy_text = reply_text['body']['contents'][0]['text']
+            elif message_text == '/如何綁定群組':
+                reply_text = '輸入/綁定群組 群組ID 群組名稱'
+            elif message_text == '/如何解除群組':
+                reply_text = '輸入/解除群組 群組名稱'
+            elif message_text == '/說明整體流程':
+                reply_text = '1.請先綁定使用者\n2.邀請機器人至任一群組\n3.在群組內輸入/群組ID\n4.透過該群組ID做綁定'
             elif message_text == '/綁定使用者':
                 login_user(user_id)
                 reply_text = '綁定成功!'

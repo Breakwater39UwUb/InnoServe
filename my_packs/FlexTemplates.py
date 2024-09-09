@@ -661,3 +661,86 @@ BotInfoFlex = {
 }
 '''Flex json template for showing ATS Bot descriptions
 and informations.'''
+
+BotDesc = {
+  "type": "bubble",
+  "body": {
+    "type": "box",
+    "layout": "vertical",
+    "contents": [
+      {
+        "type": "text",
+        "text": "說明選單",
+        "weight": "bold",
+        "size": "xl"
+      },
+      {
+        "type": "box",
+        "layout": "vertical",
+        "margin": "lg",
+        "spacing": "sm",
+        "contents": [
+          {
+            "type": "box",
+            "layout": "baseline",
+            "spacing": "sm",
+            "contents": [
+              {
+                "type": "text",
+                "text": "請選擇:",
+                "color": "#aaaaaa",
+                "size": "sm",
+                "flex": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "separator"
+      }
+    ]
+  },
+  "footer": {
+    "type": "box",
+    "layout": "vertical",
+    "spacing": "sm",
+    "contents": [
+      {
+        "type": "button",
+        "style": "link",
+        "height": "sm",
+        "action": {
+          "type": "message",
+          "label": "說明整體流程",
+          "text": "/說明整體流程"
+        }
+      },
+      {
+        "type": "button",
+        "style": "link",
+        "height": "sm",
+        "action": {
+          "type": "message",
+          "label": "如何綁定群組",
+          "text": "/如何綁定群組"
+        }
+      },
+      {
+        "type": "button",
+        "style": "link",
+        "height": "sm",
+        "action": {
+          "type": "message",
+          "label": "如何解除群組",
+          "text": "/如何綁定群組"
+        }
+      }
+    ],
+    "flex": 0
+  }
+}
+'''
+Flex json template for showing button menu to
+show steps.
+'''
