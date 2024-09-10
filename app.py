@@ -78,18 +78,26 @@ def handle_message(event):
                 line_bot_api.push_message(member, TextSendMessage(text=push_text))
                 members_to_alert.remove(member)
 
-        # Detect rumors
-        rumor_result = check_rumor(message_text) # The tuple is used for test case
-        if rumor_result[0] == True:
-            line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
+        # Detect rumors 
+        # rumor_result = check_rumor(message_text) # The tuple is used for test case
+        # if rumor_result[0] == True:
+        #     line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
 
         # 預測詐騙訊息
         if message_text.startswith('/')!= True:
             results = predict_is_user_scaming(user_id, group_id, message_text)
             print(results)
-            for user in results[0]:
-                print('n:'+user)
-                line_bot_api.push_message(user, TextSendMessage(text=results[1]))
+            if results[0]!=0:
+                if results[0]>=2:
+                    results[0]-=2
+                    for user in results[1]:
+                        print('n:'+user)
+                        line_bot_api.push_message(user, TextSendMessage(text=results[2]))
+                if results[0]>=1:
+                    results[0]-=1
+                    for user in results[1]:
+                        line_bot_api.push_message(user, TextSendMessage(text=results[3]))
+                    
 
         if message_text == '/show group id':
             reply_text = f'當前群組 ID: {group_id}'
