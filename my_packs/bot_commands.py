@@ -2,7 +2,6 @@ import os, sys
 # Add the directory containing the 'bert' package to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'my_packs')))
 # print('-------------------------------------------------->'+os.getcwd())
-from lsa.lsa import text_similarity
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
 from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
@@ -11,21 +10,28 @@ from .llama3 import get_llama3_response
 from my_packs.predict import bert_predict as bert_predict_from_my_packs
 from LSI import lsi
 commands_info = {
-    '/說明': '顯示所有可接受的命令。命令不區分大小寫。',
-    '/檢查謠言': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
-    '/檢查釣魚網站': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
-    '/檢查詐騙帳號': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
-    '/show group id': '顯示當前群組的群組ID。',
-    '/save group member': '將給定訊息的群組成員保存到資料庫中。'
+    '/說明': '顯示所有可接受的指令。',
+    '/綁定群組': '貼上群組ID來綁定群組。',
+    '/解除綁定': '貼上群組名稱(或ID)來解除綁定群組。',
+    '/已綁定的群組': '顯示已綁定的群組列表。',
+    '/群組ID': '顯示當前群組的群組ID。'
+    # '/檢查謠言': '輸入或貼上可疑的文本，以檢查它是否為謠言。',
+    # '/檢查釣魚網站': '輸入或貼上任何網站，以檢查它是否為詐騙網站。',
+    # '/檢查詐騙帳號': '輸入或貼上一個Line ID，以檢查它是否為詐騙Line帳戶。',
+    # '/save group member': '將給定訊息的群組成員保存到資料庫中。'
 }
 
 commands = {
     'help': '/說明',
     'check_rumor': '/檢查謠言',
-    'check_url': '/檢查釣魚網站',
+    'check_scam_site': '/檢查釣魚網站',
     'check_line_id': '/檢查詐騙帳號',
-    'show_group_id': '/show group id',
-    'save_group_member': '/save group member'
+    'show_group_id': '/群組ID',
+    'save_group_member': '/save group member',
+    'login_user': '/綁定使用者',
+    'link_group': '/綁定群組',
+    'unlink_group': '/解除綁定',
+    'get_link_group_list': '/已綁定的群組',
 }
 
 def help():
@@ -67,7 +73,7 @@ def check_rumor(text: str, args: tuple = ('',)):
     similarity = result[0]['相似度']
 
     msg = '相似度: ' + f'{similarity: .2%}'
-    if similarity >= 0.6:
+    if similarity >= 0.8:
         msg += '\n這可能是謠言:\n'
         msg += text
         msg += '\n\n相關新聞: ' + result[0]['標題']
@@ -187,8 +193,9 @@ def auto_check_url(message: str,
 
     if scam_sites != []:
         temp = '\n'.join(scam_sites)
+        temp = temp.replace('.', ' ')
         result_msg = f'來自 {group_info.group_name}\n'
-        result_msg += f'以下網址是內政部警政署記錄的詐騙網站。\n{temp}'
+        result_msg += f'以下網址是內政部警政署記錄的詐騙網站，請勿點擊或前往。\n{temp}'
     result = (result_msg, scam_sites)
 
     return result
@@ -301,7 +308,7 @@ def get_link_group_list(userId:str):
     results = query_user_link_group_list(userId)
     if not results:
         return "沒有任何綁定中的群組"
-    result_str = '群組:\n'
+    result_str = '以綁定群組列表:\n'
     result_str += "\n".join(row[0] for row in results)  # 將結果以\n分隔合併成字串
     return result_str
 def unlink_group(userId:str,name:str):
@@ -316,13 +323,13 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str):
     messages = query_user_message_for_predict(userId,groupId)
     contents = [row[0] for row in messages]
     combined_content = ''.join(contents)
-    # if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
-    if True:
+    if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+    # if True:
         # if bert_predict(combined_content) == True: #判斷是否被詐騙
         if True:
             userId_list = query_userId_list_in_group(groupId)
-            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combined_content)
-            response_prefix= '從您綁定的群組中偵測到詐騙訊息:'+combined_content+'\n'
+            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理?以下是我被詐騙的情境，請用50字簡短回答：'+combined_content)
+            response_prefix= '從您綁定的群組中偵測到詐騙訊息:"'+ combined_content.replace('.'," ") + '"' +'\n'
         update_message_after_predict(userId, groupId)
     return userId_list,response_prefix+response_from_llama
         
