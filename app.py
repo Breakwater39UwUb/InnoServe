@@ -52,14 +52,6 @@ def handle_message(event):
 
     #判斷事件來源為群組
     if event.source.type=='group':
-        # 預測詐騙訊息
-        if message_text.startswith('/')!= True:
-            results = predict_is_user_scaming(user_id, group_id, message_text)
-            print(results)
-            for user in results[0]:
-                print('n:'+user)
-                line_bot_api.push_message(user, TextSendMessage(text=results[1]))
-
         # Detect personal data
         pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
         if pdResult[0] == True:
@@ -89,6 +81,14 @@ def handle_message(event):
         rumor_result = check_rumor(message_text) # The tuple is used for test case
         if rumor_result[0] == True:
             line_bot_api.push_message(user_id, TextSendMessage(text=rumor_result[1]))
+
+        # 預測詐騙訊息
+        if message_text.startswith('/')!= True:
+            results = predict_is_user_scaming(user_id, group_id, message_text)
+            print(results)
+            for user in results[0]:
+                print('n:'+user)
+                line_bot_api.push_message(user, TextSendMessage(text=results[1]))
 
         if message_text == '/show group id':
             reply_text = f'當前群組 ID: {group_id}'
@@ -140,8 +140,8 @@ def handle_message(event):
                 reply_text = '輸入/綁定群組 群組ID 群組名稱'
             elif message_text == '/如何解除群組':
                 reply_text = '輸入/解除群組 群組名稱'
-            elif message_text == '/說明整體流程':
-                reply_text = '1.請先綁定使用者\n2.邀請機器人至任一群組\n3.在群組內輸入/群組ID\n4.透過該群組ID做綁定'
+            # elif message_text == '/說明整體流程':
+            #     reply_text = '1.請先綁定使用者\n2.邀請此機器人至任一群組\n3.在群組內輸入/群組ID\n4.透過該群組ID做綁定'
             elif message_text == '/綁定使用者':
                 login_user(user_id)
                 reply_text = '綁定成功!'
@@ -158,7 +158,7 @@ def handle_message(event):
             elif message_text == '/群組功能列表':
                 reply_text = MenuFlex
                 alt_relpy_text = reply_text['body']['contents'][0]['text']
-            elif message_text == '/群組功能說明':
+            elif message_text == '/說明整體流程':
                 reply_text = GroupFuncDescFlex
                 alt_relpy_text = reply_text['body']['contents'][0]['text']
             else:
