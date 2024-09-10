@@ -53,8 +53,8 @@ MenuFlex = {
         "height": "sm",
         "action": {
           "type": "message",
-          "label": "群組功能說明",
-          "text": "/群組功能說明"
+          "label": "群組ID指令",
+          "text": "/show group id"
         }
       }
     ],
@@ -167,13 +167,22 @@ GroupFuncDescFlex = {
                 "contents": [
                   {
                     "type": "text",
-                    "text": "3. 到群組傳送訊息",
+                    "text": "3. 點選下方連結並複製指令",
                     "offsetStart": "none"
-                  },
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "layout": "vertical",
+                "contents": [
                   {
-                    "type": "text",
-                    "text": "\"/群組ID\"",
-                    "align": "end"
+                    "type": "button",
+                    "action": {
+                      "type": "message",
+                      "label": "群組ID指令",
+                      "text": "/show group id"
+                    }
                   }
                 ]
               },
@@ -183,7 +192,7 @@ GroupFuncDescFlex = {
                 "contents": [
                   {
                     "type": "text",
-                    "text": "4. 複製機器人回復的訊息",
+                    "text": "4. 至群組訊息發送指令並取得回應碼",
                     "offsetStart": "none"
                   }
                 ]
@@ -194,7 +203,7 @@ GroupFuncDescFlex = {
                 "contents": [
                   {
                     "type": "text",
-                    "text": "5. 貼上訊息並傳送給機器人",
+                    "text": "5. 貼上回應碼並傳送給機器人",
                     "offsetStart": "none"
                   }
                 ]

@@ -308,7 +308,7 @@ def get_link_group_list(userId:str):
     results = query_user_link_group_list(userId)
     if not results:
         return "沒有任何綁定中的群組"
-    result_str = '群組:\n'
+    result_str = '以綁定群組列表:\n'
     result_str += "\n".join(row[0] for row in results)  # 將結果以\n分隔合併成字串
     return result_str
 def unlink_group(userId:str,name:str):
@@ -323,13 +323,13 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str):
     messages = query_user_message_for_predict(userId,groupId)
     contents = [row[0] for row in messages]
     combined_content = ''.join(contents)
-    # if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
-    if True:
+    if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+    # if True:
         # if bert_predict(combined_content) == True: #判斷是否被詐騙
         if True:
             userId_list = query_userId_list_in_group(groupId)
-            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理?以上是我被詐騙的情境'+combined_content)
-            response_prefix= '從您綁定的群組中偵測到詐騙訊息:'+combined_content+'\n'
+            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理?以下是我被詐騙的情境，請用50字簡短回答：'+combined_content)
+            response_prefix= '從您綁定的群組中偵測到詐騙訊息:"'+ combined_content.replace('.'," ") + '"' +'\n'
         update_message_after_predict(userId, groupId)
     return userId_list,response_prefix+response_from_llama
         
