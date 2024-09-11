@@ -434,5 +434,16 @@ def query_userId_list_in_group(groupId:str):
     userId_list = [n[0] for n in results]
     print(userId_list)
     return userId_list
+def query_title_tags(title:str):
+    db=init_db(host='lab404')
+    sql_query='SELECT tag FROM rumors a WHERE title = %s '
+    cursor = db.cursor()
+    cursor.execute(sql_query,(title,))
+    results = cursor.fetchall()
+    db.commit()
+    db.close()
+    userId_list = [n[0] for n in results]
+    print(userId_list)
+    return userId_list
 
 

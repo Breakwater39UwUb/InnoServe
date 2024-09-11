@@ -84,7 +84,7 @@ def handle_message(event):
 
         # 預測詐騙訊息
         if message_text.startswith('/')!= True:
-            results = predict_is_user_scaming(user_id, group_id, message_text)
+            results = predict_is_user_scaming(user_id, group_id, message_text,group_info)
             print(results)
             for user in results[0]:
                 print('n:'+user)
@@ -161,6 +161,8 @@ def handle_message(event):
             elif message_text == '/說明整體流程':
                 reply_text = GroupFuncDescFlex
                 alt_relpy_text = reply_text['body']['contents'][0]['text']
+            elif message_text == '/show group id':
+                reply_text = '請將指令複製至欲綁定群組，並取得回應碼'
             else:
                 reply_text = '無效的指令\n請使用 /說明 查看所有可用的指令。'
 

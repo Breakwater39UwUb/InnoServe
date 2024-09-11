@@ -4,7 +4,7 @@ sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'my_packs')))
 # print('-------------------------------------------------->'+os.getcwd())
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
-from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group
+from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group,query_title_tags
 from .core import bert_predict
 from .llama3 import get_llama3_response
 from my_packs.predict import bert_predict as bert_predict_from_my_packs
@@ -74,7 +74,8 @@ def check_rumor(text: str, args: tuple = ('',)):
 
     msg = '相似度: ' + f'{similarity: .2%}'
     if similarity >= 0.8:
-        msg += '\n這可能是謠言:\n'
+        tags = query_title_tags(result[0]['標題'])
+        msg += f'\n以下對話比對過後極為可能是"{tags[0]}":\n\n'
         msg += text
         msg += '\n\n相關新聞: ' + result[0]['標題']
         rumorflag = True
@@ -317,19 +318,22 @@ def unlink_group(userId:str,name:str):
         return True
     else: 
         return False
-def predict_is_user_scaming(userId:str, groupId:str, content:str):
+def predict_is_user_scaming(userId:str, groupId:str, content:str,group_info):
     userId_list = []
     save_message(message=content, uuid= userId, groupid=groupId)
     messages = query_user_message_for_predict(userId,groupId)
     contents = [row[0] for row in messages]
     combined_content = ''.join(contents)
-    if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+    response_prefix = ''
+    response_from_llama = ''
+    #if len(contents)>2 and len(combined_content)>30: #判斷訊息總數是否超過2筆且內容加總超過30字
+    if len(combined_content)>30:
     # if True:
         # if bert_predict(combined_content) == True: #判斷是否被詐騙
         if True:
             userId_list = query_userId_list_in_group(groupId)
-            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理?以下是我被詐騙的情境，請用50字簡短回答：'+combined_content)
-            response_prefix= '從您綁定的群組中偵測到詐騙訊息:"'+ combined_content.replace('.'," ") + '"' +'\n'
+            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理，請給予反詐騙的方法?以下是我被詐騙的情境，請用50字簡短回答：'+combined_content)
+            response_prefix= f'從"{group_info.group_name}"群組中偵測到詐騙訊息，以下提供建議：' + '\n'
         update_message_after_predict(userId, groupId)
     return userId_list,response_prefix+response_from_llama
         
