@@ -1,9 +1,9 @@
 from math import pi as math_pi
 from math import e as math_euler_constant
-CHANNEL_SECRET = '8793ab116bea38772a8d2bb6e66d7cb3'
+CHANNEL_SECRET = 'b8a161f2db524e867034989cbf92e35c'
 '''Can be found at [Top>GrouPBot>GrouPBot>Messaging API](https://developers.line.biz/console/channel/2005093080)
 '''
-CHANNEL_ACCESS_TOKEN = 'k0db6z7PhDb7Hv4h8pjgsVC5v6E8vm5ZanyBCWa8Y7zjMRAI/Rcq6kMGYNZxksEjHZEjh4GS6X6IVCGxqEju+7lnBZhNTtCWYHz4xtrL00NPGH3OZkd8UO0uCNYP9f9l9Y3EDnNFM67Ue2lDAZRQMQdB04t89/1O/w1cDnyilFU='
+CHANNEL_ACCESS_TOKEN = 'CoLsLXxZr3/yaOBgHX9v5ZsNf/0iyTtxEVz7A4dGwu0a6sKUEd06wVPzQnf9LEu9bm/oZonR3fdlHhnN6esO9OwTExzD4K6t+DGhlSHuRFLBw1IZkvkFeVkDW3INh4R13JRhc44d4zgEoQpXpMyjdgdB04t89/1O/w1cDnyilFU='
 '''Can be found at [Top>GrouPBot>GrouPBot>Messaging API](https://developers.line.biz/console/channel/2005093080/messaging-api)
 '''
 WEBHOOK_URL = 'https://0e35-114-35-60-207.ngrok-free.app/callback'
