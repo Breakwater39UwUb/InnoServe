@@ -1,6 +1,7 @@
 import torch
 from torch.utils.data import TensorDataset
 import pickle
+from mypath import BERT_SCAM_CONF
 
 def use_model(model_name, config_file_path, model_file_path, vocab_file_path, num_labels):
     # 選擇模型並加載設定
@@ -143,13 +144,13 @@ def bert_predict(content: str):
     from typing import Literal
     model_setting_sc = {
     "model_name":"bert", 
-    "config_file_path":"bert/trained_model/config.json", 
-    "model_file_path":"bert/trained_model/model.safetensors", 
-    "vocab_file_path":"bert/bert-base-chinese-vocab.txt",
+    "config_file_path":BERT_SCAM_CONF['config_file_path'],
+    "model_file_path":BERT_SCAM_CONF['model_file_path'],
+    "vocab_file_path":BERT_SCAM_CONF['vocab_file_path'],
     "num_labels":2  # 分幾類 
     }
     '''Model settings for scam conversation predictions'''
-    with open('trained_model/data_features.pkl', 'rb') as pkl_file1:
+    with open(BERT_SCAM_CONF['data_features'], 'rb') as pkl_file1:
         data_features_sc = pickle.load(pkl_file1)
     answer_dic_sc = data_features_sc['answer_dic']
 
