@@ -52,9 +52,9 @@ MenuFlex = {
         "style": "link",
         "height": "sm",
         "action": {
-          "type": "message",
+          "type": "clipboard",
           "label": "群組ID指令",
-          "text": "/show group id"
+          "clipboardText": "/show group id"
         }
       }
     ],
@@ -179,9 +179,9 @@ GroupFuncDescFlex = {
                   {
                     "type": "button",
                     "action": {
-                      "type": "message",
+                      "type": "clipboard",
                       "label": "群組ID指令",
-                      "text": "/show group id"
+                      "clipboardText": "/show group id"
                     }
                   }
                 ]
