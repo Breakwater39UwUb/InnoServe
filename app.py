@@ -11,6 +11,7 @@ from linebot.v3.messaging.models.push_message_request import PushMessageRequest
 from linebot.v3.messaging.models.push_message_response import PushMessageResponse
 from linebot.v3.messaging.models.reply_message_request import ReplyMessageRequest
 from linebot.v3.messaging.models.reply_message_response import ReplyMessageResponse
+from linebot.v3.messaging.models.group_summary_response import GroupSummaryResponse
 from linebot.v3.messaging import (
     Configuration,
     ApiClient,
@@ -64,24 +65,25 @@ def callback():
 def handle_message(event):
     message_text = event.message.text
     user_id = event.source.user_id
-    try:
-        group_id = event.source.group_id
-        group_info = line_bot_api.get_group_summary(group_id=group_id)
-    except:
-        group_id = None
     reply_text = ''
     default_reply_text = '請從圖文選單中選擇功能。'
     push_text = None
 
     with ApiClient(configuration) as api_client:
         line_bot_api = MessagingApi(api_client)
+        try:
+            group_id = event.source.group_id
+            group_info = line_bot_api.get_group_summary(group_id=group_id)
+        except Exception as e:
+            group_id = None
+            print("Exception when calling MessagingApi->get_group_summary: %s\n" % e)
 
         #判斷事件來源為群組
         if event.source.type=='group':
             # Detect personal data
             pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
             if pdResult[0] == True:
-                push_message_request = PushMessageRequest(user_id, TextMessage(text=pdResult[1]))
+                push_message_request = PushMessageRequest(to = user_id, messages = [TextMessage(text=pdResult[1])])
                 api_response = line_bot_api.push_message(push_message_request)
                 print("The response of MessagingApi->push_message:\n")
                 pprint(api_response)
@@ -93,7 +95,7 @@ def handle_message(event):
                 members_to_alert = set(find_group_member(user_id, group_id))
                 for member in members_to_alert.copy():
                     member = str(member)
-                    push_message_request = PushMessageRequest(member, TextMessage(text=push_text))
+                    push_message_request = PushMessageRequest(to = member, messages = [TextMessage(text=push_text)])
                     api_response = line_bot_api.push_message(push_message_request)
                     print("The response of MessagingApi->push_message:\n")
                     pprint(api_response)
@@ -106,7 +108,7 @@ def handle_message(event):
                 members_to_alert = set(find_group_member(user_id, group_id))
                 for member in members_to_alert.copy():
                     member = str(member)
-                    push_message_request = PushMessageRequest(member, TextMessage(text=push_text))
+                    push_message_request = PushMessageRequest(to = member, messages = [TextMessage(text=push_text)])
                     api_response = line_bot_api.push_message(push_message_request)
                     print("The response of MessagingApi->push_message:\n")
                     pprint(api_response)
@@ -121,21 +123,21 @@ def handle_message(event):
                         results[0]-=2
                         for user in results[1]:
                             print('n:'+user)
-                            push_message_request = PushMessageRequest(user, TextMessage(text=results[2]))
+                            push_message_request = PushMessageRequest(to = user, messages = [TextMessage(text=results[2])])
                             api_response = line_bot_api.push_message(push_message_request)
                             print("The response of MessagingApi->push_message:\n")
                             pprint(api_response)
                     if results[0]>=1:
                         results[0]-=1
                         for user in results[1]:
-                            push_message_request = PushMessageRequest(user, TextMessage(text=results[3]))
+                            push_message_request = PushMessageRequest(to = user, messages = [TextMessage(text=results[3])])
                             api_response = line_bot_api.push_message(push_message_request)
                             print("The response of MessagingApi->push_message:\n")
                             pprint(api_response)
 
             if message_text == '/show group id':
                 reply_text = f'當前群組 ID: {group_id}'
-                reply_message_request = ReplyMessageRequest(event.reply_token, reply_text)
+                reply_message_request = ReplyMessageRequest(replyToken = event.reply_token, messages = [TextMessage(text=reply_text)])
                 api_response = line_bot_api.reply_message(reply_message_request)
                 print("The response of MessagingApi->reply_message:\n")
                 pprint(api_response)
