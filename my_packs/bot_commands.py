@@ -4,7 +4,23 @@ sys.path.append(os.path.abspath(os.path.join(os.getcwd(), 'my_packs')))
 # print('-------------------------------------------------->'+os.getcwd())
 from my_packs.db import query_url, query_line_id, save_group_member, find_group_member
 from my_packs.utils import parse_url, parse_lineid, is_contain_IDcard
-from my_packs.db import query_url, query_line_id, query_user_token, insert_user_token, check_group_existed, insert_group, update_group, query_user_link_group_list, delete_group, check_group_customName_existed, save_message, query_user_message_for_predict, update_message_after_predict, query_userId_list_in_group,query_title_tags
+from my_packs.db import (
+    query_url,
+    query_line_id,
+    query_user_token,
+    insert_user_token,
+    check_group_existed,
+    insert_group,
+    update_group,
+    query_user_link_group_list,
+    delete_group,
+    check_group_customName_existed,
+    save_message,
+    query_user_message_for_predict,
+    update_message_after_predict,
+    query_userId_list_in_group,
+    query_title_tags
+)
 from .core import bert_predict
 from .llama3 import get_llama3_response
 from my_packs.predict import bert_predict as bert_predict_from_my_packs
@@ -32,6 +48,11 @@ commands = {
     'link_group': '/綁定群組',
     'unlink_group': '/解除綁定',
     'get_link_group_list': '/已綁定的群組',
+    'cancel': '/取消',
+    'how_to_bind': '/如何綁定群組',
+    'how_to_unbind': '/如何解除群組',
+    'func_menu': '/群組功能列表',
+    'tutorial': '/說明整體流程',
 }
 
 def help():
@@ -177,11 +198,14 @@ def auto_check_url(message: str,
         - str : The result message intended for the user.
         - list: List of detected urls.
     '''
+    scam_sites = []
+    result_msg = ''
+
+    if message == commands['show_group_id']:
+        return (result_msg, scam_sites)
 
     urls = parse_url(message)
 
-    scam_sites = []
-    result_msg = ''
 
     if args[0] == 'test':
         result_msg += '---測試---\n偵測到詐騙網站。'
@@ -197,9 +221,7 @@ def auto_check_url(message: str,
         temp = temp.replace('.', ' ')
         result_msg = f'來自 {group_info.group_name}\n'
         result_msg += f'以下網址是內政部警政署記錄的詐騙網站，請勿點擊或前往。\n{temp}'
-    result = (result_msg, scam_sites)
-
-    return result
+    return (result_msg, scam_sites)
 
 def auto_check_line_id(text: str,
                        group_info,
@@ -231,6 +253,9 @@ def auto_check_line_id(text: str,
         result_msg += f'---測試---\n可疑的 Line ID:\n{sus_account}'
         return (result_msg, sus_account)
 
+    if text == commands['show_group_id']:
+        return (result_msg, sus_account)
+
     for item in parse_lineid(text):
         if query_line_id(item):
             sus_account = item
@@ -244,8 +269,7 @@ def auto_check_line_id(text: str,
     else:
         result_msg += '檢查 Line ID 時發生錯誤。'
 
-    result = (result_msg, sus_account)
-    return result
+    return (result_msg, sus_account)
 
 def auto_check_PersonalData(text: str,
                             group_info,
@@ -268,6 +292,8 @@ def auto_check_PersonalData(text: str,
         - bool : Whether there is a personal data was detected.
         - str : A message intended for the user based on the detection.
     '''
+    result_msg = ''
+    pdFlag = False
 
     if args[0] == 'test':
         if type(group_info) == str:
@@ -277,9 +303,10 @@ def auto_check_PersonalData(text: str,
         result_msg += '身分證號碼: F000000000\n'
         result_msg += '個人/隱私資料: ' + text
         return (True, result_msg)
+    
+    if text == commands['show_group_id']:
+        return (pdFlag, result_msg)
 
-    result_msg = ''
-    pdFlag = False
     if is_contain_IDcard(text) == True:
         pdFlag = True
         result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
@@ -327,25 +354,18 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str,group_info):
     combined_content = ''.join(contents)
     response_prefix = ''
     response_from_llama = ''
+    rumor_result = []
     if len(contents)>2 and len(combined_content)>50: #判斷訊息總數是否超過2筆且內容加總超過30字
     # if True:
         if bert_predict(combined_content) == True: #判斷是否被詐騙
         # if True:
-            userId_list = query_userId_list_in_group(groupId)
+            # userId_list = query_userId_list_in_group(groupId) # move to app.py
             response_from_llama = get_llama3_response('我被詐騙了該怎麼處理，請給予反詐騙的方法?以下是我被詐騙的情境，請用50字繁體中文簡短回答：'+combined_content)
             response_prefix= f'從"{group_info.group_name}"群組中偵測到詐騙訊息，以下提供建議：' + '\n'
-            predict_result +=2
-        rumor_result= check_rumor(combined_content)
+            predict_result += 2
+        rumor_result = check_rumor(combined_content)
         if rumor_result[0]==True:
-            predict_result+=1
+            predict_result += 1
         update_message_after_predict(userId, groupId)
-    return predict_result,userId_list,response_prefix+response_from_llama,rumor_result[1]
-        
-        
-
-        
-        
-    
-    
-    
-    
+        return predict_result,userId_list,response_prefix+response_from_llama,rumor_result[1]
+    return predict_result, None

@@ -29,8 +29,14 @@ from linebot.v3.messaging.rest import ApiException
 from pprint import pprint
 import mypath
 from my_packs.bot_commands import *
-from my_packs.db import save_message, find_group_member
-from my_packs.FlexTemplates import MenuFlex, GroupFuncDescFlex, BotInfoFlex, BotDesc
+from my_packs.db import save_message, query_userId_list_in_group
+from my_packs.FlexTemplates import (
+    MenuFlex,
+    GroupFuncDescFlex,
+    AlertMessageFlex,
+    AlertMessageFlexPath,
+    BotDesc
+)
 
 app = Flask(__name__)
 
@@ -67,7 +73,7 @@ def handle_message(event):
     user_id = event.source.user_id
     reply_text = ''
     default_reply_text = '請從圖文選單中選擇功能。'
-    push_text = None
+    alertMessages = ['無', '無', '無', '無', '無']
 
     with ApiClient(configuration) as api_client:
         line_bot_api = MessagingApi(api_client)
@@ -83,61 +89,43 @@ def handle_message(event):
             # Detect personal data
             pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
             if pdResult[0] == True:
-                push_message_request = PushMessageRequest(to = user_id, messages = [TextMessage(text=pdResult[1])])
-                api_response = line_bot_api.push_message(push_message_request)
-                print("The response of MessagingApi->push_message:\n")
-                pprint(api_response)
+                # Record alert message
+                alertMessages[0] = f'{pdResult[1]} \n\n'
+                # alert_users(group_info, pdResult[1], line_bot_api)
 
             # Detect scam sites
             dangerous_url = auto_check_url(message_text, group_info) # The tuple is used for test case
             if dangerous_url[1] != []:
-                push_text = dangerous_url[0]# + dangerous_url[1]
-                members_to_alert = set(find_group_member(user_id, group_id))
-                for member in members_to_alert.copy():
-                    member = str(member)
-                    push_message_request = PushMessageRequest(to = member, messages = [TextMessage(text=push_text)])
-                    api_response = line_bot_api.push_message(push_message_request)
-                    print("The response of MessagingApi->push_message:\n")
-                    pprint(api_response)
-                    members_to_alert.remove(member)
+                # push_text = dangerous_url[0]# + dangerous_url[1]
+                alertMessages[1] = f'{dangerous_url[0]} \n\n'
+                # alert_users(group_info, push_text, line_bot_api)
 
             # Detect suspicious Line ID
             dangerous_account = auto_check_line_id(message_text, group_info) # The tuple is used for test case
             if dangerous_account[1] is not None:
-                push_text = dangerous_account[0]
-                members_to_alert = set(find_group_member(user_id, group_id))
-                for member in members_to_alert.copy():
-                    member = str(member)
-                    push_message_request = PushMessageRequest(to = member, messages = [TextMessage(text=push_text)])
-                    api_response = line_bot_api.push_message(push_message_request)
-                    print("The response of MessagingApi->push_message:\n")
-                    pprint(api_response)
-                    members_to_alert.remove(member)
+                alertMessages[2] = f'{dangerous_account[0]} \n\n'
+                # alert_users(group_info, push_text, line_bot_api)
 
             # 預測詐騙訊息
             if message_text.startswith('/')!= True:
                 results = predict_is_user_scaming(user_id, group_id, message_text,group_info)
-                print(results)
-                if results[0]!=0:
-                    if results[0]>=2:
-                        results[0]-=2
-                        for user in results[1]:
-                            print('n:'+user)
-                            push_message_request = PushMessageRequest(to = user, messages = [TextMessage(text=results[2])])
-                            api_response = line_bot_api.push_message(push_message_request)
-                            print("The response of MessagingApi->push_message:\n")
-                            pprint(api_response)
-                    if results[0]>=1:
-                        results[0]-=1
-                        for user in results[1]:
-                            push_message_request = PushMessageRequest(to = user, messages = [TextMessage(text=results[3])])
-                            api_response = line_bot_api.push_message(push_message_request)
-                            print("The response of MessagingApi->push_message:\n")
-                            pprint(api_response)
+                # print(results)
+                if results[0] != 0:
+                    result_flag = results[0]
+                    if result_flag >= 2:
+                        result_flag -= 2
+                        alertMessages[3] = f'{results[2]} \n\n'
+                    if result_flag >= 1:
+                        result_flag -= 1
+                        alertMessages[4] = f'{results[3]} \n\n'
 
-            if message_text == '/show group id':
+            if alertMessages != ['無', '無', '無', '無', '無']:
+                alert_users(group_info, alertMessages, line_bot_api)
+
+            if message_text == commands['show_group_id']:
                 reply_text = f'當前群組 ID: {group_id}'
-                reply_message_request = ReplyMessageRequest(replyToken = event.reply_token, messages = [TextMessage(text=reply_text)])
+                reply_text = [TextMessage(text=reply_text)]
+                reply_message_request = ReplyMessageRequest(replyToken = event.reply_token, messages = reply_text)
                 api_response = line_bot_api.reply_message(reply_message_request)
                 print("The response of MessagingApi->reply_message:\n")
                 pprint(api_response)
@@ -149,7 +137,7 @@ def handle_message(event):
                 # Handle ongoing group binding process
                 if current_process == 'group_link_step_1':
                     group_uuid = message_text.replace('當前群組 ID: ','').strip()
-                    if message_text == '/取消':
+                    if message_text == commands['cancel']:
                         reply_text = "綁定群組操作已取消。"
                         del user_state[user_id]  # Clear state and cancel operation
                     else:
@@ -165,7 +153,7 @@ def handle_message(event):
 
                 # Handle ongoing group unlinking process
                 elif current_process == 'group_unlink_step_1':
-                    if message_text == '/取消':
+                    if message_text == commands['cancel']:
                         reply_text = "解除綁定操作已取消。"
                         del user_state[user_id]  # Clear state and cancel operation
                     else:
@@ -181,19 +169,19 @@ def handle_message(event):
                     pass
             else:
                 # Handle initial commands
-                if message_text == '/說明':
+                if message_text == commands['help']:
                     reply_text = BotDesc
                     alt_relpy_text = reply_text['body']['contents'][0]['text']
-                elif message_text == '/如何綁定群組':
+                elif message_text == commands['how_to_bind']:
                     reply_text = '輸入/綁定群組 群組ID 群組名稱'
-                elif message_text == '/如何解除群組':
+                elif message_text == commands['how_to_unbind']:
                     reply_text = '輸入/解除群組 群組名稱'
                 # elif message_text == '/說明整體流程':
                 #     reply_text = '1.請先綁定使用者\n2.邀請此機器人至任一群組\n3.在群組內輸入/群組ID\n4.透過該群組ID做綁定'
-                elif message_text == '/綁定使用者':
+                elif message_text == commands['login_user']:
                     login_user(user_id)
                     reply_text = '綁定成功!'
-                elif message_text == '/已綁定的群組':
+                elif message_text == commands['get_link_group_list']:
                     reply_text = get_link_group_list(user_id)
                 elif message_text == '/綁定群組':
                     user_state[user_id] = 'group_link_step_1'
@@ -201,15 +189,15 @@ def handle_message(event):
                 elif message_text == '/解除綁定':
                     user_state[user_id] = 'group_unlink_step_1'
                     reply_text = '請貼上要解除綁定的群組名稱\n或輸入 /取消 取消操作'
-                elif message_text == '/取消':
+                elif message_text == commands['cancel']:
                     reply_text = '目前沒有進行中的操作可取消。'
-                elif message_text == '/群組功能列表':
+                elif message_text == commands['func_menu']:
                     reply_text = MenuFlex
                     alt_relpy_text = reply_text['body']['contents'][0]['text']
-                elif message_text == '/說明整體流程':
+                elif message_text == commands['tutorial']:
                     reply_text = GroupFuncDescFlex
                     alt_relpy_text = reply_text['body']['contents'][0]['text']
-                elif message_text == '/show group id':
+                elif message_text == commands['show_group_id']:
                     reply_text = '請將指令複製至欲綁定群組，並取得回應碼'
                 else:
                     reply_text = '無效的指令\n請使用 /說明 查看所有可用的指令。'
@@ -249,7 +237,38 @@ def handle_message(event):
             # line_bot_api.reply_message( event.reply_token, TextSendMessage(text=reply_text) )
             print("The response of MessagingApi->reply_message:\n")
             pprint(api_response)
+
+def alert_users(group: GroupSummaryResponse,
+                messages: list,
+                line_bot_api,
+                msgType: str = 'flex'):
+    '''Send push message to users in group.
+    '''
+    members_to_alert = set(query_userId_list_in_group(group.group_id))
+
+    if msgType == 'text':
+        push_message = [TextMessage(text=''.join(messages))]
+
+    # Using Flex Message
+    if msgType == 'flex':
+        flex_message = AlertMessageFlex
+        alt_relpy_text = flex_message['body']['contents'][0]['text']
+        flex_message['body']['contents'][1]['contents'][0]['contents'][0]['text'] = f'從"{group.group_name}"'
+        flex_message['body']['contents'][1]['contents'][1]['contents'][1]['text'] = messages[0]
+        flex_message['body']['contents'][1]['contents'][2]['contents'][1]['text'] = messages[1]
+        flex_message['body']['contents'][1]['contents'][3]['contents'][1]['text'] = messages[2]
+        flex_message['body']['contents'][1]['contents'][4]['contents'][1]['text'] = messages[4]
+        flex_message['body']['contents'][1]['contents'][5]['contents'][1]['text'] = messages[3]
+        flex_message = FlexContainer.from_dict(flex_message)
+        push_message = [FlexMessage(altText=alt_relpy_text, contents=flex_message)]
+
+    for member in members_to_alert.copy():
+        push_message_request = PushMessageRequest(to = member, messages = push_message)
+        api_response = line_bot_api.push_message(push_message_request)
+        members_to_alert.remove(member)
+        # print("The response of MessagingApi->push_message:\n")
+        # pprint(api_response)
+
 if __name__ == "__main__":
     app.debug = True
     app.run(port=80)
-     
