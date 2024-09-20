@@ -54,7 +54,7 @@ MenuFlex = {
         "action": {
           "type": "clipboard",
           "label": "群組ID指令",
-          "clipboardText": "/show group id"
+          "clipboardText": "/群組ID"
         }
       }
     ],
@@ -181,7 +181,7 @@ GroupFuncDescFlex = {
                     "action": {
                       "type": "clipboard",
                       "label": "群組ID指令",
-                      "clipboardText": "/show group id"
+                      "clipboardText": "/群組ID"
                     }
                   }
                 ]
@@ -753,3 +753,210 @@ BotDesc = {
 Flex json template for showing button menu to
 show steps.
 '''
+
+AlertMessageFlex = {
+  "type": "bubble",
+  "body": {
+    "type": "box",
+    "layout": "vertical",
+    "contents": [
+      {
+        "type": "text",
+        "text": "Title",
+        "weight": "bold",
+        "size": "xxl",
+        "margin": "md"
+      },
+      {
+        "type": "box",
+        "layout": "vertical",
+        "margin": "xxl",
+        "spacing": "sm",
+        "contents": [
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "從\"老王報名牌\"",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal",
+                "margin": "none",
+                "wrap": True
+              },
+              {
+                "type": "text",
+                "text": "群組中偵測到：",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal",
+                "margin": "none",
+                "wrap": True
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "個資偵測",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal"
+              },
+              {
+                "type": "text",
+                "text": "警告訊息",
+                "wrap": True
+              },
+              {
+                "type": "separator",
+                "margin": "md"
+              }
+            ],
+            "margin": "md"
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "詐騙網站偵測",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal"
+              },
+              {
+                "type": "text",
+                "text": "警告訊息",
+                "wrap": True
+              },
+              {
+                "type": "separator",
+                "margin": "md"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "可疑 Line ID 偵測",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal"
+              },
+              {
+                "type": "text",
+                "text": "警告訊息",
+                "wrap": True
+              },
+              {
+                "type": "separator",
+                "margin": "md"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "謠言偵測",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal"
+              },
+              {
+                "type": "text",
+                "text": "警告訊息",
+                "wrap": True
+              },
+              {
+                "type": "separator",
+                "margin": "md"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "layout": "vertical",
+            "contents": [
+              {
+                "type": "text",
+                "text": "詐騙偵測",
+                "size": "lg",
+                "color": "#555555",
+                "flex": 0,
+                "weight": "bold",
+                "style": "normal",
+                "margin": "none"
+              },
+              {
+                "type": "text",
+                "text": "警告訊息",
+                "wrap": True
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "styles": {
+    "footer": {
+      "separator": True
+    }
+  }
+}
+'''
+Flex json template for showing
+alert message to users.
+
+Path
+----------
+Title:
+    AlertMessageFlex['body']['contents'][0]['text']
+Group Name:
+    AlertMessageFlex['body']['contents'][1]['contents'][0]['contents'][0]['text']
+PD Message:
+    AlertMessageFlex['body']['contents'][1]['contents'][1]['contents'][1]['text']
+Scam URL Message:
+    AlertMessageFlex['body']['contents'][1]['contents'][2]['contents'][1]['text']
+Sus Line ID Message:
+    AlertMessageFlex['body']['contents'][1]['contents'][3]['contents'][1]['text']
+Rumor Message:
+    AlertMessageFlex['body']['contents'][1]['contents'][4]['contents'][1]['text']
+Scam Message:
+    AlertMessageFlex['body']['contents'][1]['contents'][5]['contents'][1]['text']
+'''
+
+AlertMessageFlexPath = {
+    'Group Name': "['body']['contents'][1]['contents'][0]['contents'][0]['text']",
+    'PD Message': "['body']['contents'][1]['contents'][1]['contents'][1]['text']",
+    'Scam URL Message': "['body']['contents'][1]['contents'][2]['contents'][1]['text']",
+    'Sus Line ID Message': "['body']['contents'][1]['contents'][3]['contents'][1]['text']",
+    'Rumor Message': "['body']['contents'][1]['contents'][4]['contents'][1]['text']",
+    'Scam Message': "['body']['contents'][1]['contents'][5]['contents'][1]['text']"
+}
+'''Flex json path for AlertMessageFlex'''
