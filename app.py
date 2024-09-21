@@ -110,13 +110,13 @@ def handle_message(event):
             if message_text.startswith('/')!= True:
                 results = predict_is_user_scaming(user_id, group_id, message_text,group_info)
                 # print(results)
-                if results[0] != 0:
-                    result_flag = results[0]
-                    if result_flag >= 2:
-                        result_flag -= 2
+                action = results[0]
+                if action!=0:
+                    if action >= 2:
+                        action -= 2
                         alertMessages[3] = f'{results[2]} \n\n'
-                    if result_flag >= 1:
-                        result_flag -= 1
+                    if action >= 1:
+                        action -= 1
                         alertMessages[4] = f'{results[3]} \n\n'
 
             if alertMessages != ['無', '無', '無', '無', '無']:

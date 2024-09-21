@@ -762,7 +762,7 @@ AlertMessageFlex = {
     "contents": [
       {
         "type": "text",
-        "text": "Title",
+        "text": "群組訊息警告",
         "weight": "bold",
         "size": "xxl",
         "margin": "md"
