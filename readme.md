@@ -37,6 +37,10 @@ ollama
 building service command with cpu
 'docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama' 
 
+building service command with gpu
+
+'docker run -d --gpus=all -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama'
+
 run llama3.1 service
 'docker exec -it ollama ollama run llama3.1'
 

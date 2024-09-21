@@ -9,6 +9,7 @@ from .core import bert_predict
 from .llama3 import get_llama3_response
 from my_packs.predict import bert_predict as bert_predict_from_my_packs
 from LSI import lsi
+import opencc
 commands_info = {
     '/說明': '顯示所有可接受的指令。',
     '/綁定群組': '貼上群組ID來綁定群組。',
@@ -73,7 +74,7 @@ def check_rumor(text: str, args: tuple = ('',)):
     similarity = result[0]['相似度']
 
     msg = '相似度: ' + f'{similarity: .2%}'
-    if similarity >= 0.8:
+    if similarity >= 0.5:
         tags = query_title_tags(result[0]['標題'])
         msg += f'\n以下對話比對過後極為可能是"{tags[0]}":\n\n'
         msg += text
@@ -176,12 +177,14 @@ def auto_check_url(message: str,
         Tuple of result message and danger url.
         - str : The result message intended for the user.
         - list: List of detected urls.
+        - list : List of memeber in the group to push alert messsage.
     '''
 
     urls = parse_url(message)
 
     scam_sites = []
     result_msg = ''
+    members = []
 
     if args[0] == 'test':
         result_msg += '---測試---\n偵測到詐騙網站。'
@@ -197,9 +200,8 @@ def auto_check_url(message: str,
         temp = temp.replace('.', ' ')
         result_msg = f'來自 {group_info.group_name}\n'
         result_msg += f'以下網址是內政部警政署記錄的詐騙網站，請勿點擊或前往。\n{temp}'
-    result = (result_msg, scam_sites)
-
-    return result
+        members = query_userId_list_in_group(group_info.group_id)
+    return (result_msg, scam_sites, members)
 
 def auto_check_line_id(text: str,
                        group_info,
@@ -221,10 +223,12 @@ def auto_check_line_id(text: str,
         Tuple of result message and danger url.
         - str : The result message intended for the user.
         - str: Suspected accounts.
+        - list : List of memeber in the group to push alert messsage.
     '''
 
     sus_account = None
     result_msg = ''
+    members = []
 
     if args[0] == 'test':
         sus_account = 'susID'
@@ -239,13 +243,13 @@ def auto_check_line_id(text: str,
     if sus_account is not None:
         result_msg += f'來自 {group_info.group_name}\n'
         result_msg += f'內政部警政署記錄的可疑 Line ID:\n{sus_account}'
+        members = query_userId_list_in_group(group_info.group_id)
     elif sus_account is None:
         pass
     else:
         result_msg += '檢查 Line ID 時發生錯誤。'
 
-    result = (result_msg, sus_account)
-    return result
+    return (result_msg, sus_account, members)
 
 def auto_check_PersonalData(text: str,
                             group_info,
@@ -267,6 +271,7 @@ def auto_check_PersonalData(text: str,
         A tuple containing:
         - bool : Whether there is a personal data was detected.
         - str : A message intended for the user based on the detection.
+        - list : List of memeber in the group to push alert messsage.
     '''
 
     if args[0] == 'test':
@@ -280,16 +285,20 @@ def auto_check_PersonalData(text: str,
 
     result_msg = ''
     pdFlag = False
+    members = []
+
     if is_contain_IDcard(text) == True:
         pdFlag = True
-        result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
+        result_msg += f'在 "{group_info.group_name}" 群組中，偵測到疑似洩漏個資之訊息，請警慎回應避免個資外洩。\n'
         result_msg += '身分證號碼: ' + text
     if bert_predict_from_my_packs(text, 'model_pd'):
         pdFlag = True
-        result_msg += f'您在 "{group_info.group_name}" 發送了以下個資。\n'
+        result_msg += f'在 "{group_info.group_name}" 群組中，偵測到疑似洩漏個資之訊息，請警慎回應避免個資外洩。\n'
         result_msg += '個人/隱私資料: ' + text
+    if pdFlag == True:
+        members = query_userId_list_in_group(group_info.group_id)
 
-    return (pdFlag, result_msg)
+    return (pdFlag, result_msg, members)
 
 def login_user(userId:str):
     if query_user_token(userId) is None:
@@ -321,6 +330,8 @@ def unlink_group(userId:str,name:str):
 def predict_is_user_scaming(userId:str, groupId:str, content:str,group_info):
     userId_list = []
     predict_result=0
+    response_prefix = ''
+    response_from_llama=''
     save_message(message=content, uuid= userId, groupid=groupId)
     messages = query_user_message_for_predict(userId,groupId)
     contents = [row[0] for row in messages]
@@ -329,15 +340,19 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str,group_info):
     # if True:
         if bert_predict(combined_content) == True: #判斷是否被詐騙
         # if True:
-            userId_list = query_userId_list_in_group(groupId)
-            response_from_llama = get_llama3_response('我被詐騙了該怎麼處理，請給予反詐騙的方法?以下是我被詐騙的情境，請用50字繁體中文簡短回答：'+combined_content)
+            response_from_llama = get_llama3_response('以下是我被詐騙的情境，依照情境給予反詐騙的建議?用50字以內繁體中文簡短回答：'+combined_content)
+            
             response_prefix= f'從"{group_info.group_name}"群組中偵測到詐騙訊息，以下提供建議：' + '\n'
+            converter = opencc.OpenCC('s2t.json')
+            response_from_llama = converter.convert(response_from_llama)  # 漢字
             predict_result +=2
         rumor_result= check_rumor(combined_content)
         if rumor_result[0]==True:
             predict_result+=1
         update_message_after_predict(userId, groupId)
-    return predict_result,userId_list,response_prefix+response_from_llama,rumor_result[1]
+        userId_list = query_userId_list_in_group(groupId)
+        return predict_result,userId_list,response_prefix+response_from_llama,rumor_result[1]
+    return predict_result,userId_list,response_prefix+response_from_llama,False
         
         
 
