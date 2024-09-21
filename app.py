@@ -56,23 +56,27 @@ def handle_message(event):
         # Detect personal data
         pdResult = auto_check_PersonalData(message_text, group_info) # The tuple is used for test case
         if pdResult[0] == True:
-            line_bot_api.push_message(user_id, TextSendMessage(text=pdResult[1]))
+            members_to_alert = set(pdResult[2])
+            for member in members_to_alert.copy():
+                member = str(member)
+                line_bot_api.push_message(member, TextSendMessage(text=pdResult[1]))
+                members_to_alert.remove(member)
 
         # Detect scam sites
-        dangerous_url = auto_check_url(message_text, group_info) # The tuple is used for test case
-        if dangerous_url[1] != []:
-            push_text = dangerous_url[0]# + dangerous_url[1]
-            members_to_alert = set(find_group_member(user_id, group_id))
+        urlResults = auto_check_url(message_text, group_info) # The tuple is used for test case
+        if urlResults[1] != []:
+            push_text = urlResults[0]# + dangerous_url[1]
+            members_to_alert = set(urlResults[2])
             for member in members_to_alert.copy():
                 member = str(member)
                 line_bot_api.push_message(member, TextSendMessage(text=push_text))
                 members_to_alert.remove(member)
 
         # Detect suspicious Line ID
-        dangerous_account = auto_check_line_id(message_text, group_info) # The tuple is used for test case
-        if dangerous_account[1] is not None:
-            push_text = dangerous_account[0]
-            members_to_alert = set(find_group_member(user_id, group_id))
+        accountResults = auto_check_line_id(message_text, group_info) # The tuple is used for test case
+        if accountResults[1] is not None:
+            push_text = accountResults[0]
+            members_to_alert = set(accountResults[2])
             for member in members_to_alert.copy():
                 member = str(member)
                 line_bot_api.push_message(member, TextSendMessage(text=push_text))
@@ -87,14 +91,15 @@ def handle_message(event):
         if message_text.startswith('/')!= True:
             results = predict_is_user_scaming(user_id, group_id, message_text,group_info)
             print(results)
-            if results[0]!=0:
-                if results[0]>=2:
-                    results[0]-=2
+            action = results[0]
+            if action!=0:
+                if action>=2:
+                    action-=2
                     for user in results[1]:
                         print('n:'+user)
                         line_bot_api.push_message(user, TextSendMessage(text=results[2]))
-                if results[0]>=1:
-                    results[0]-=1
+                if action>=1:
+                    action-=1
                     for user in results[1]:
                         line_bot_api.push_message(user, TextSendMessage(text=results[3]))
                     
