@@ -357,7 +357,7 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str,group_info):
     response_prefix = ''
     response_from_llama = ''
     rumor_result = []
-    if len(contents)>2 and len(combined_content)>50: #判斷訊息總數是否超過2筆且內容加總超過30字
+    if len(contents)>2 or len(combined_content)>50: #判斷訊息總數是否超過2筆且內容加總超過30字
     # if True:
         if bert_predict(combined_content) == True: #判斷是否被詐騙
         # if True:
