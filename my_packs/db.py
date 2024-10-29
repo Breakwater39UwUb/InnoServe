@@ -408,9 +408,9 @@ def save_user_message_in_group(userId:str, groupId:str, content:str):
     db.close()
 def query_user_message_for_predict(userId:str,groupId:str):
     db=init_db(host='lab404')
-    sql_query = "SELECT a.Content FROM message a WHERE UUID=%s AND GroupId=%s AND IsChecked=0"
+    sql_query = "SELECT a.Content FROM message a WHERE GroupId=%s AND IsChecked=0"
     cursor = db.cursor()
-    cursor.execute(sql_query,(userId,groupId))
+    cursor.execute(sql_query,(groupId))
     results = cursor.fetchall()
     db.commit()
     db.close()
