@@ -359,14 +359,14 @@ def predict_is_user_scaming(userId:str, groupId:str, content:str,group_info):
     rumor_result = []
     if len(contents)>2 and len(combined_content)>50: #判斷訊息總數是否超過2筆且內容加總超過30字
     # if True:
-        if bert_predict(combined_content) == True: #判斷是否被詐騙
+        # if bert_predict(combined_content) == True: #判斷是否被詐騙
         # if True:
             # userId_list = query_userId_list_in_group(groupId) # move to app.py
-            response_from_llama = get_llama3_response('以下是我被詐騙的情境，依照情境給予反詐騙的建議?用50字以內繁體中文簡短回答：'+combined_content)
-            response_prefix= f'偵測到詐騙訊息，以下提供建議：' + '\n'
-            converter = opencc.OpenCC('s2t.json')
-            response_from_llama = converter.convert(response_from_llama)  # 漢字
-            predict_result += 2
+            # response_from_llama = get_llama3_response('以下是我被詐騙的情境，依照情境給予反詐騙的建議?用50字以內繁體中文簡短回答：'+combined_content)
+            # response_prefix= f'偵測到詐騙訊息，以下提供建議：' + '\n'
+            # converter = opencc.OpenCC('s2t.json')
+            # response_from_llama = converter.convert(response_from_llama)  # 漢字
+            # predict_result += 2
         rumor_result = check_rumor(combined_content)
         if rumor_result[0]==True:
             predict_result += 1
